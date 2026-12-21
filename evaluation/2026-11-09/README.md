@@ -1,6 +1,6 @@
 # Reproduction and results package — 9 November 2026
 
-Read the [root results summary](../../README.md) first. This archive covers RankWalk<sub>SV</sub>, called RankWalk in the historical files. The comparison tables, plots, checkpoints and counts reflect the methods retained in this revision. The three numerical VaDER failures remain documented. It does not claim that every requested fit succeeded.
+See the [historical single-view results](single-view.md) for this evaluation and the [main README](../../README.md) for the current multi-view method. This archive covers RankWalk<sub>SV</sub>, called RankWalk in the historical files. The comparison tables, plots, checkpoints and counts reflect the methods retained in this revision. The three numerical VaDER failures remain documented. It does not claim that every requested fit succeeded.
 
 ## Files
 
