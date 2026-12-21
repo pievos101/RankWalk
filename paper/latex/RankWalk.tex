@@ -45,6 +45,7 @@
 \settopmatter{printacmref=false,printfolios=true}
 \usepackage{comment}
 \usepackage{multirow}
+\ifdefined\pdfsuppresswarningpagegroup\pdfsuppresswarningpagegroup=1\fi
 \makeatletter
 \newcommand{\TableRows}[1]{\@@input #1.tex }
 \makeatother
@@ -143,8 +144,8 @@
 %% The abstract is a short summary of the work to be presented in the
 %% article.
 \begin{abstract}
-  Understanding disease trajectories from longitudinal clinical data remains challenging due to complex temporal dynamics and heterogeneous patient cohorts. Here, we present a contrastive representation learning framework that models multivariate disease trajectories as temporal graphs and learns representations using contrastive graph neural networks. Nodes represent patient observations over time, while edges capture temporal continuity and structural similarity between trajectories. Structure-aware random walks guide contrastive learning to generate embeddings that preserve temporal context and trajectory topology. The resulting representations enable robust clustering of patients with similar disease progression patterns and reveal latent structure in longitudinal data.
-We also evaluate Multi-View RankWalk, which combines neighborhoods based on marker levels and within-subject deviations. The extension improves mean cluster recovery in six simulation settings, with mixed results across four clinical cohorts.
+Understanding disease trajectories from longitudinal clinical data remains challenging due to complex temporal dynamics and heterogeneous patient cohorts. Patients may exhibit similar changes in a biomarker despite considerable differences in its absolute level. Here, we present RankWalk, a graph contrastive learning framework for clustering multivariate longitudinal trajectories. We construct two temporal graphs linking observations across patients according to marker levels and deviations from individual means, respectively. Anchor-guided random walks identify structurally related observations in each graph. We learn their representations separately and combine them for subject-level clustering. Across 50 replicates, RankWalk attained a mean adjusted Rand index of 0.990 in both regular settings of a multivariate trajectory simulation and 0.918 in a nonlinear regime-switching simulation. In four clinical cohorts, the association between cluster membership and survival varied with the cohort and the observation schedule.
+
 \end{abstract}
 
 \begin{comment}
@@ -226,9 +227,9 @@ Longitudinal data arise naturally in numerous application domains, including med
 
 Traditional longitudinal clustering methods, such as mixed-effects models, latent class models, and functional clustering approaches, have demonstrated success in many applications. However, these methods often rely on restrictive model assumptions and may struggle with  high-dimensional measurements and complex nonlinear dynamics. Moreover, they typically analyze subjects individually and do not explicitly exploit structural relationships between observations across different subjects. Graph neural networks and graph contrastive learning have recently emerged as powerful tools for representation learning on relational data. Nevertheless, their potential for longitudinal data remains relatively unexplored.
 
-In this work, we propose a novel graph contrastive learning framework for unsupervised longitudinal clustering, called RankWalk. We represent each observation as a graph node and construct a heterogeneous graph by combining temporal edges connecting consecutive observations of the same subject with similarity edges linking subjects exhibiting comparable characteristics at the same measurement time. The resulting node representations are learned using a weighted contrastive objective that emphasizes more informative positive pairs.
+We propose RankWalk, a graph contrastive learning framework for unsupervised longitudinal clustering. Consider two patients whose biomarker values increase at a similar rate over time. If their baseline levels differ substantially, the patients may rarely occur in each other's neighborhoods. Conversely, two patients may exhibit similar marker levels on a particular visit while following quite different trajectories. We therefore construct two graphs on the same longitudinal observations. In both graphs, temporal edges connect consecutive observations of the same subject. Similarity edges link subjects with comparable marker levels in one graph and comparable deviations from their individual means in the other.
 
-The proposed framework is evaluated on two complementary simulation studies and four real-world longitudinal biomedical datasets. We also investigate whether a second graph based on within-subject deviations improves trajectory clustering.
+We use anchor-guided random walks and a weighted contrastive objective to learn node representations separately on the two graphs. The resulting subject representations are combined prior to clustering. We evaluate the proposed framework in two complementary simulation studies and four real-world longitudinal biomedical datasets. A comparison with the first graph alone allows us to assess the contribution of the second neighborhood structure.
 
 The remainder of this manuscript is organized as follows. Section~\ref{sec:related_work} gives an overview of related work. Section~\ref{sec:proposed_method} introduces the proposed RankWalk framework, including the longitudinal graph construction and graph contrastive learning strategy. Section~\ref{sec:evaluation_strategy} describes the experimental setup and benchmark datasets. Section~\ref{sec:results} presents the simulation studies and real-world benchmark results. Finally, Section~\ref{sec:conclusion} concludes the paper and outlines directions for future research.
 
@@ -236,25 +237,22 @@ The remainder of this manuscript is organized as follows. Section~\ref{sec:relat
 \label{sec:related_work}
 Longitudinal clustering has been extensively studied using statistical, functional, distance-based, and deep representation learning approaches \cite{lu2025clustering, qiu2025deep}. Functional data analysis methods, particularly those based on functional principal component analysis (FPCA) \cite{wang2016functional,chen2017quantifying}, represent trajectories in a low-dimensional functional basis before clustering in the resulting score space. While effective for smooth trajectories, these methods generally assume continuous underlying functions. Distance-based approaches, such as Dynamic Time Warping (DTW) \cite{giorgino2009computing}, align trajectories by allowing nonlinear temporal distortions and form the basis of clustering algorithms implemented in libraries such as \texttt{tslearn} \cite{tavenard2020tslearn}. Likewise, \texttt{kml3d} \cite{genolini2015kml} extends $k$-means to multivariate longitudinal trajectories using dedicated trajectory distance measures.
 
-More recently, deep learning methods have been proposed for longitudinal representation learning. These include recurrent LSTM-based architectures and self-supervised approaches such as TS2Vec \cite{yue2022ts2vec}, which learns temporal representations using temporal convolutional networks and hierarchical contrastive learning. VADER \cite{de2019deep,qiu2025deep} combines variational autoencoders with temporal modeling to derive latent representations for clustering.
+More recently, deep learning methods have been proposed for longitudinal representation learning. These include recurrent LSTM-based architectures and self-supervised approaches such as TS2Vec \cite{yue2022ts2vec}, which learns temporal representations using temporal convolutional networks and hierarchical contrastive learning. VaDER \cite{de2019deep,qiu2025deep} combines variational autoencoders with temporal modeling to derive latent representations for clustering.
 
 Although these methods can capture complex nonlinear temporal patterns, they generally do not explicitly exploit graph-structured relationships between subjects and observations. A graph-based perspective provides a natural framework to integrate temporal dependencies and relationships between observations, enabling the representation of longitudinal data as interconnected trajectories rather than isolated sequences.
 
-Our proposed approach represents longitudinal data as a heterogeneous graph and combines graph neural networks with self-supervised contrastive learning. By jointly modeling temporal dependencies, cross-subject structural similarity, and anchor-guided positive sampling, the proposed framework learns representations specifically tailored to longitudinal clustering without requiring predefined trajectory models, pairwise distance matrices, or labeled data.
-
+RankWalk combines temporal dependencies within subjects and structural similarities across subjects. The two graphs allow the same observation to be considered in different neighborhoods while retaining its measured marker values in both encoders.
 
 \section{Proposed Method}
 \label{sec:proposed_method}
 
-
 \begin{figure*}[t]
-  \centering
- \includegraphics[width=\linewidth]{Figures/CoverLetter.png}
-  \caption{Graphical illustration of the proposed RankWalk method.}
+\centering
+\includegraphics[width=\linewidth]{Figures/architecture.pdf}
+\caption{Graphical illustration of RankWalk. Each color identifies a subject. Horizontal edges connect consecutive visits and dashed edges indicate selected similarities. At the circled visit, the green and orange subjects have similar marker levels, whereas the green and blue subjects show the same changes over time. Arrows trace possible walks from this visit. We learn embeddings on each graph and cluster the combined subject representations.}
 \label{fig:cover_letter}
-\Description{RankWalk links consecutive visits and similar patients, samples positive pairs and learns node embeddings for clustering.}
+\Description{Two graphs share the same visits. The anchor connects to different subjects according to marker levels and deviations. Separate walks and graph encoders yield two blocks of features for one clustering.}
 \end{figure*}
-
 
 \subsection{Problem Formulation}
 
@@ -270,35 +268,19 @@ We define longitudinal data as
 
 where $N$ denotes the total number of observations. Each observation index $i$ corresponds to one graph node, $s_i$ indicates the associated subject, $t_i$ denotes the acquisition time, and $\mathbf{x}_i\in\mathbb{R}^{d}$ is the observed feature vector.
 
-Each longitudinal observation is represented as a node in a graph
-
+We represent the observations by a common set of nodes $V$ and construct two graphs $G_q=(V,E_q)$, where $q\in\{1,2\}$ denotes the view. For each graph we learn an encoder
 \begin{equation}
-G=(V,E),
+ \mathbf z_i^{(q)}=f_{\theta_q}(X,G_q)_i,
 \end{equation}
-
-where $|V|=N$. The objective is to learn an encoder
-
-\begin{equation}
-\mathbf{z}_i=f_{\theta}(\mathbf{x}_i,G),
-\end{equation}
-
-which maps each observation into a low-dimensional embedding while preserving
-both longitudinal dependencies and local structural similarities.
-
-The proposed framework consists of three main components:
-(i) robust longitudinal graph construction,
-(ii) anchor-guided structural positive sampling, and
-(iii) weighted graph contrastive representation learning.
-
-
-% ----------------------------------------------------------
+where $X$ denotes the common node feature matrix. Figure~\ref{fig:cover_letter} illustrates the graph construction, structural sampling and subsequent representation learning.
 
 \subsection{Robust Longitudinal Graph Construction}
-
-Each longitudinal observation corresponds to a graph node. The graph integrates
-two complementary types of relationships: temporal dependencies within subjects
-and similarity relationships across subjects observed at the same measurement
-time.
+For subject $s$ and marker $h$, let $O_{sh}$ denote the indices of observations with an available measurement. The first graph uses the observed levels, whereas the second uses within-subject deviations,
+\begin{equation}
+ x_{ih}^{(1)}=x_{ih},\qquad
+ x_{ih}^{(2)}=x_{ih}-\frac{1}{|O_{s_i h}|}\sum_{\ell\in O_{s_i h}} x_{\ell h}.
+\end{equation}
+Centering is performed before window aggregation. It removes a subject-specific additive offset from the values used to determine neighbors in the second graph. Both encoders receive the same features derived from the uncentered measurements. In the following, we describe the construction for either graph, omitting the view index for simplicity.
 
 \subsubsection{Temporal Connectivity}
 
@@ -325,8 +307,7 @@ within each measurement time point. Direct distance estimation in
 high-dimensional feature spaces may be sensitive to noise; therefore, we employ
 a robust rank-aggregation strategy.
 
-Let
-
+Let $\mathbf b_i$ denote the vector used to determine neighbors in the respective view. We replace missing entries of the wide marker matrix with zero, standardize each column across nodes and truncate standardized values to $[-4,4]$. For aligned visits we include standardized time, which is constant within each time point. Let
 \begin{equation}
 \mathcal{S}
 =
@@ -340,9 +321,9 @@ distance between two observations acquired at the same time point is computed as
 d_m(i,j)
 =
 \|
-\mathbf{x}_i[S_m]
+\mathbf{b}_i[S_m]
 -
-\mathbf{x}_j[S_m]
+\mathbf{b}_j[S_m]
 \|_2 .
 \end{equation}
 
@@ -362,8 +343,7 @@ d_m(i,j)
 t_i=t_j=t.
 \end{equation}
 
-The rank-based distance reduces sensitivity to individual noisy features and
-captures robust neighborhood relationships.
+We rank all entries of the distance matrix within each time point and subspace. We draw $M=5$ subspaces, each comprising $\min(p,\max(2,\lfloor 0.7p\rfloor))$ of the $p$ available features, without replacement within a draw.
 
 For each node, the $k$ nearest neighbors are selected only among observations
 from the same measurement time:
@@ -381,7 +361,7 @@ t_i=t_j
 \}.
 \end{equation}
 
-The final longitudinal graph is obtained by combining temporal and similarity relations:
+We omit similarity edges in slices with at most $k$ nodes. In each view, we combine temporal and similarity edges and treat both types as undirected.
 
 \begin{equation}
 E
@@ -396,7 +376,7 @@ When observations are acquired at irregular time points, constructing similarity
 
 Let the observation period be divided into windows of equal width with overlap ratio $\rho \in [0,1)$. Each observation is assigned to every window whose temporal interval contains its acquisition time. Within each window, multiple measurements from the same subject are aggregated by averaging the observed feature values, yielding a single representative observation per subject and window. These aggregated observations define window-specific graph nodes, while temporal edges connect consecutive windows belonging to the same subject. Similarity edges are then constructed independently within each window using the same robust subspace rank-aggregation procedure described above.
 
-The overlapping windows provide smooth transitions between neighboring temporal regions and increase robustness to irregular sampling by allowing observations near window boundaries to contribute to multiple local neighborhoods.
+The overlapping windows allow observations near window boundaries to contribute to multiple local neighborhoods. For this design $V$ indexes the resulting subject--window pairs.
 
 % ----------------------------------------------------------
 
@@ -417,12 +397,12 @@ J_{ij}
 },
 \end{equation}
 
-where $\mathcal{N}(i)$ denotes the neighborhood of node $i$ in the constructed graph.
+for distinct nodes $i,j$ with a nonempty union of neighborhoods. We set the diagonal and entries with an empty union to zero.
 
 The resulting matrix
 
 \begin{equation}
-J\in\mathbb{R}^{N\times N}
+J\in\mathbb{R}^{|V|\times |V|}
 \end{equation}
 
 is used as a structural prior for sampling informative contrastive pairs. It does not modify the graph topology; instead, it guides the exploration process used to identify structurally meaningful positive samples.
@@ -457,50 +437,16 @@ distribution on the starting anchor node. Therefore, the exploration process is 
 
 \subsubsection{Rank-Weighted Positive Pair Generation}
 
-During the walk, the first visiting step of each node is recorded  \cite{pfeifer2026robust}:
-
+For each distinct node reached by the walk, we record the first visiting rank~\cite{pfeifer2026robust},
 \begin{equation}
-r_a(v)
-=
-\min\{l:v_l=v\}.
+r_a(v)=1+\min\{l:v_l=v\}.
 \end{equation}
-
-Nodes discovered earlier are considered more reliable structural matches.
-Therefore, the top-$K$ nodes with the smallest visiting ranks are selected as
-positive samples:
-
+We retain up to $K$ distinct nodes with the smallest ranks in $\mathcal{T}_a$, including the anchor at rank one. The set of positive samples is $\mathcal{P}_a=\mathcal{T}_a\setminus\{a\}$. Each anchor-positive pair $(a,j)$ receives a weight
 \begin{equation}
-\mathcal{P}_a
-=
-\mathrm{TopK}_{v}
-(-r_a(v)).
+w_{aj}=\max\left(0.05,1-\frac{r_a(j)}
+{\max_{v\in\mathcal{T}_a}r_a(v)+\epsilon}\right).
 \end{equation}
-
-Each anchor-positive pair $(a,j)$ is assigned an importance weight according to
-its discovery rank:
-
-\begin{equation}
-w_{aj}
-=
-1-
-\frac{
-r_a(j)
-}
-{
-\max_{v\in\mathcal{P}_a}r_a(v)+\epsilon
-}.
-\end{equation}
-
-%To prevent late-discovered positive samples from being completely ignored, the
-%weight is lower bounded:
-
-%\begin{equation}
-%w_{aj}
-%\leftarrow
-%\max(w_{aj},\delta),
-%\end{equation}
-
-%where $\delta=0.05$ in our implementation.
+We set $\epsilon=10^{-6}$ in the transition probabilities and rank weights.
 
 The collection of weighted positive pairs defines the supervision signal for
 contrastive representation learning.
@@ -598,7 +544,7 @@ s_{ij}
 {\tau},
 \end{equation}
 
-where $\tau$ is the temperature parameter.
+where $\tau=0.5$ is the temperature parameter. We draw 20 negative samples per positive pair.
 
 The proposed weighted contrastive objective is
 
@@ -621,32 +567,32 @@ w_{ij}
 }.
 \end{equation}
 
-The weighting mechanism assigns larger contributions to positive pairs that are identified early during anchor-guided structural exploration, reflecting higher confidence in their structural correspondence. The model parameters are optimized by minimizing $\mathcal{L}$ using Adam optimization with gradient clipping.
+The weighting mechanism assigns larger contributions to positive pairs that are identified early during anchor-guided structural exploration, reflecting higher confidence in their structural correspondence. We resample the walks at each epoch and minimize $\mathcal L$ using Adam with a learning rate of $10^{-3}$, weight decay of $10^{-4}$ and a gradient norm bound of 2. We retain the embeddings from the epoch with the lowest training loss.
 
-A graphical illustration of the proposed method is displayed in Figure \ref{fig:cover_letter}.
+\subsection{Subject-Level Representation and Clustering}
+The two graphs share the temporal connections, feature inputs and hyperparameter settings. Starting with the same random seed, we compute the Jaccard similarities, sample walks and fit the encoder separately for each graph. Each encoder treats both edge types alike, uses two graph convolutional layers and provides a 48-dimensional embedding per node.
 
-\subsection{Multi-View RankWalk}
-\label{sec:multiview}
-Two patients may follow similar trajectories at different marker levels. To capture this similarity, we construct a second graph on the same nodes. For marker $h$ and subject $i$, let $O_{ih}$ denote the visits with an observed value. We center each measurement before window aggregation,
-\[
-  \widetilde{Y}_{ij}^{(h)} = Y_{ij}^{(h)}
-    - \frac{1}{|O_{ih}|}\sum_{\ell\in O_{ih}}Y_{i\ell}^{(h)} .
-\]
-We use these deviations only to select similarity edges in the second graph. Both graphs retain the original node features and temporal edges. We fit RankWalk separately on each graph, using the same random seed and hyperparameters. Each graph has its own Jaccard similarities, walks and encoder parameters.
-
-Let $\mathbf{u}_i$ and $\mathbf{v}_i$ denote the resulting subject representations from the original and centered graphs. We concatenate them as $[\mathbf{u}_i,\mathbf{v}_i]$, standardize each coordinate across subjects and apply $k$-means once. This requires two encoder fits. The first block alone gives the original RankWalk representation. Both variants use complete observed trajectories.
+For aligned observations we concatenate the visit embeddings in temporal order. For irregular observations we either average the embeddings, interpolate them onto a common grid or concatenate them with zero padding, as specified below. Let $\mathbf u_s^{(1)}$ and $\mathbf u_s^{(2)}$ denote the two resulting representations of subject $s$. We form
+\begin{equation}
+ \mathbf u_s=[\mathbf u_s^{(1)},\mathbf u_s^{(2)}],
+\end{equation}
+standardize each coordinate across subjects, set constant coordinates to zero and apply $k$-means once. This procedure uses each subject's complete observed history.
 
 \section{Evaluation Strategy}
 \label{sec:evaluation_strategy}
 
-We evaluated the proposed framework against a range of established methods for longitudinal trajectory representation and clustering using both simulated data and four real-world longitudinal benchmark datasets. The considered approaches included functional principal component analysis (fPCA), dynamic time warping (DTW), k-means for multivariate longitudinal data (kml3d), the self-supervised temporal representation learning approach TS2Vec, and the variational deep embedding approach VaDER. These methods cover classical functional representations, trajectory similarity-based approaches, and deep representation learning techniques.
+We compared RankWalk with functional principal component analysis (fPCA), dynamic time warping (DTW), $k$-means for multivariate longitudinal data (kml3d), two variants of longitudinal TAPIO~\cite{tapio}, TS2Vec and VaDER. We also clustered the standardized first block $\mathbf u_s^{(1)}$ alone, denoted by \emph{Single view}. This comparison uses exactly the same first encoder fit and resets the clustering seed for each representation.
 
-For all approaches, the resulting trajectory representations or similarity structures were used to derive a subject-level representation, which was then clustered using the same k-means algorithm. This common clustering procedure ensures that performance differences primarily reflect the quality of the learned longitudinal representations rather than differences in the clustering algorithm itself.
+For fPCA, we used five B-spline basis functions and two principal component scores per outcome in the simulations and sparse functional principal component analysis (PACE) for the clinical observations. We applied $k$-means to the combined scores. For DTW we applied partitioning around medoids to the multivariate warping distances. We used ten redrawings for kml3d. TAPIO sampled two markers with replacement per tree, constructed 500 trees with four levels and applied Ward clustering, selecting either the first principal component (PC1) or sampling components according to explained variance (weighted). We trained TS2Vec for 50 epochs and clustered its 64-dimensional series embeddings using $k$-means. For VaDER, we used the fitted mixture assignments after 50 pretraining and 100 training epochs.
 
-In the simulation studies, the number of clusters for k-means was set to the known number of simulated clusters. The clustering performance was assessed using the adjusted Rand index (ARI), which measures the agreement between the estimated cluster assignments and the known true cluster labels while correcting for chance agreement. Higher ARI values indicate better recovery of the underlying cluster structure. For the real-world benchmark datasets, the resulting clusters were evaluated using survival-based measures, including the concordance index \cite{harrell1982evaluating} and the log-rank test statistic \cite{mantel1966evaluation}.
+In the simulation studies, we fixed the number of clusters at four and assessed recovery using the adjusted Rand index (ARI). In the clinical applications, we examined the association of the resulting clusters with time-to-event outcomes using the concordance index~\cite{harrell1982evaluating} and the log-rank statistic~\cite{mantel1966evaluation}.
 
 \subsection{Simulated Longitudinal Data}
-To evaluate the performance of the proposed framework under different longitudinal data-generating mechanisms, we conducted two complementary simulation studies. The first simulation represents a classical multivariate longitudinal setting, where clusters are characterized by distinct predefined mean trajectories with correlated outcomes and subject-level temporal variability.
+We generated 50 datasets per setting, each comprising 200 subjects in four equal groups. All methods received the same observed outcomes for a given replicate. Simulated cluster and regime labels were excluded from the input features. We compared all methods on the regular ten-visit designs and examined the two RankWalk representations in additional sensitivity analyses.
+
+For RankWalk we used five neighbors, 100 epochs, 20 walk steps and $K=10$ retained nodes per anchor. We used 50 starts for $k$-means on both graph representations and 25 for fPCA and TS2Vec. The regular design includes standardized time in the node matrix and again as an explicit time coordinate. For irregular designs, we used windows of one fifth of the observation range with 50\% overlap and interpolated node embeddings onto ten equally spaced times over the observed range without adding a time coordinate.
+
+We conducted two complementary simulation studies. The first simulation represents a classical multivariate longitudinal setting, where clusters are characterized by distinct predefined mean trajectories with correlated outcomes and subject-level temporal variability.
 
 In contrast, the second simulation considers a more challenging nonlinear dynamic scenario, where cluster structure emerges from latent regime-switching processes, nonlinear temporal dependencies, and transient subject-specific perturbations.
 
@@ -654,36 +600,19 @@ In contrast, the second simulation considers a more challenging nonlinear dynami
 \subsubsection{Simulation 1: Multivariate longitudinal trajectory dynamics}
 \label{sec:sim1}
 
-For the first simulation scenario we followed the strategy  described in \cite{zhou2023clustermld}. A multivariate longitudinal model of the form
+For the first simulation scenario we followed the strategy described in \cite{zhou2023clustermld}. A multivariate longitudinal model of the form
 
 \begin{equation}
 Y_{ij}^{(h)} = f_i^{(h)}(t_{ij}) + r_i(t_{ij}) + \sigma_{ih} + \varepsilon_{ijh},
 \label{eq:sim1data}
 \end{equation}
 
-\noindent was exploited, where $Y_{ij}^{(h)}$ denotes the $h$-th outcome for subject $i$ at measurement occasion $j$, and $f_i^{(h)}(\cdot)$ represents the $h$-th fixed component or mean trajectory for subject $i$. We specified $H = 5$ outcomes and four underlying clusters. The cluster-specific mean trajectories
-$f^{(h)}(\cdot)$, $h = 1,\ldots,5$, are summarized in Appendix Table~\ref{tab:mean_trajectories} (see Appendix Section \ref{sec:sim1_appendix}) and visualized in Figure \ref{fig:sim1}. The subject-specific random temporal component in Equation~\eqref{eq:sim1data} is modeled by a quadratic random function
+\noindent was used, where $Y_{ij}^{(h)}$ denotes the $h$-th outcome for subject $i$ at measurement occasion $j$, and $f_i^{(h)}(\cdot)$ represents the $h$-th fixed component or mean trajectory for subject $i$. We specified $H = 5$ outcomes and four underlying clusters. The cluster-specific mean trajectories
+$f^{(h)}(\cdot)$, $h = 1,\ldots,5$, are summarized in Appendix Table~\ref{tab:mean_trajectories} (see Appendix Section \ref{sec:sim1_appendix}) and visualized in Figure \ref{fig:sim1}. The random temporal component in Equation~\eqref{eq:sim1data} is quadratic,
 \begin{equation}
-r_i(t) = b_{i0} + b_{i1} t + b_{i2} t^2,
+r_i(t_{ij}) = b_{ij0} + b_{ij1}t_{ij} + b_{ij2}t_{ij}^2.
 \end{equation}
-
-where
-
-\begin{equation}
-(b_{i0},\, b_{i1},\, b_{i2})^\top \sim N\!\left( \mathbf{0},\, \Sigma_b \right).
-\end{equation}
-
-\noindent The function \(r_i(t)\) represents a latent subject-level trajectory that is shared across all outcomes \(h = 1,\ldots,5\), thereby inducing correlation among the multivariate longitudinal responses within each subject. In the described setting, the clusters are primarily distinguished by outcomes $Y^{(1)}$ and $Y^{(2)}$, moderately by $Y^{(3)}$ and $Y^{(4)}$, while $Y^{(5)}$ is completely non-informative for cluster separation.
-
-% check on this
-%The subject-specific random component $r_i(\cdot)$ followed the specification in equation~(9)
-%from Case~1, with
-
-%\[
-%\sigma_b = \operatorname{diag}(2, 0.3, 0.06),
-%\]
-%and the same correlation matrix $\rho_b$.
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+The three coefficients are jointly normally distributed with mean zero, standard deviations $(2,0.3,0.06)$ and pairwise correlations $(0.4,-0.3,-0.2)$ in the order $(01,02,12)$. In the primary generator, the coefficients are drawn anew at each visit and shared across outcomes. We additionally consider a shared curve design in which one coefficient vector is drawn per subject and retained across visits.
 
 \noindent The random effects $\sigma_{ih}$,
 $h = 1,\ldots,5$, captured correlations among the outcomes and were generated from the multivariate
@@ -692,7 +621,7 @@ normal distribution
 \begin{equation}
 \begin{gathered}
 (\sigma_{i1},\dots,\sigma_{i5})^\top \sim \text{MVN}(0,\Sigma),\\
-\Sigma =
+\Sigma = \sigma
 \begin{pmatrix}
 1 & 0.5 & 0.3 & -0.1 & 0 \\
 0.5 & 1 & 0.2 & 0.1 & 0 \\
@@ -704,25 +633,9 @@ normal distribution
 \end{gathered}
 \end{equation}
 
-with $\sigma = \operatorname{diag}(\sigma_{1},\sigma_{2},\sigma_{3},\sigma_{4},\sigma_{5})$. The outcome variable $Y^{(5)}$ served as pure noise and was constructed to be independent of the others.
+with $\sigma = \operatorname{diag}(\sigma_{1},\sigma_{2},\sigma_{3},\sigma_{4},\sigma_{5})$. The fifth outcome has the same mean trajectory in all four groups. In the clean setting, all five standard deviations equal 5. In the noisy setting, four equal 3 and the remaining one, selected at random, is drawn uniformly from the integers 3 to 20. Thus, the two settings also differ in the background variation. Measurement errors are independent normal variables with mean zero and standard deviation 3.
 
-Measurement errors $\varepsilon_{ijh}$ were sampled from a normal distribution,
-\begin{equation}
-\varepsilon_{ijh} \sim \mathcal{N}(0,\eta^{2}).
-\end{equation}
-
-%or a uniform distribution,
-%\[
-%\varepsilon_{ijh} \sim \operatorname{Unif}(-\eta/2,\, \eta/2).
-%\]
-%To assess performance under different noise levels, we set $\eta = 3$ or $\eta = 6$.
-
-The sparse and irregular observation times were generated as follows. For each subject $i$,
-the number of measurements $n_i$ was drawn from a discrete uniform distribution on
-$\{4,\ldots,12\}$. The measurement times $t_{ij}$, $j = 1,\ldots,n_i$, were then obtained by
-sampling $n_i$ random points from the interval $(0,11)$ and taking their order statistics, with the first observation time fixed at $t_{i1} = 0$. In the case of regular observation times, no random sampling was performed; instead, subjects were assigned time-aligned, consecutive measurement times. To ensure adequate temporal spacing, the interval between any two adjacent observation times was constrained to be greater than $0.5$.
-Representative sample trajectories, color-coded by cluster, are shown in Appendix Figure~\ref{fig:sim1} for each outcome (see Appendix Section \ref{sec:sim1_appendix}).
-
+Regular measurements occur at times $1,\ldots,10$. In the irregular design, $n_i$ is drawn uniformly from $\{4,\ldots,12\}$. The first visit is fixed at zero and the remaining times are the order statistics of $n_i-1$ independent uniform draws on $(0.5,11)$.
 
 \subsubsection{Simulation 2: Nonlinear regime-switching longitudinal dynamics}
 \label{sec:sim2}
@@ -833,39 +746,12 @@ and temporal regime behavior.
 % ----------------------------------------------------------
 
 \paragraph{Nonlinear temporal dynamics.}
-
-To introduce nonlinear dependencies between consecutive measurements, the
-dynamic component was defined recursively as
-
+We initialize the regime at one and draw the initial marker values independently from $\mathcal N(0,0.5^2)$. A regime transition precedes each measurement. Let $u_l$ denote the previous value of outcome $l$ truncated to $[-8,8]$ and $a=\max(1,h-1)$. The nonlinear component is given by
 \begin{equation}
-\begin{aligned}
-g_h(\mathbf{Y}_{i,j-1})
-&=
-\sin(Y_{i,j-1}^{(h)})
-+
-0.10
-\frac{
-(Y_{i,j-1}^{(h)})^2
-}
-{
-1+|Y_{i,j-1}^{(h)}|
-}
-\\
-&\quad -0.10
-\tanh
-\left(
-\sum_{l=1}^{H}
-Y_{i,j-1}^{(l)}
-\right),
-\end{aligned}
+g_h=\sin(u_a)+0.10\frac{u_a^2}{1+|u_a|}
+-0.10\tanh\left(\sum_{l=1}^H u_l\right).
 \end{equation}
-
-where $h=1,\ldots,H$.
-
-Therefore, the current observation depends nonlinearly on the complete previous
-multivariate state vector, inducing cross-outcome temporal dependencies.
-
-% ----------------------------------------------------------
+We truncate the nonlinear component to $[-4,4]$ and the resulting noisy observations to $[-10,10]$. All five outcomes are observed at each visit.
 
 \paragraph{Transient shock effects.}
 
@@ -925,187 +811,99 @@ u_{il}\sim\mathrm{Exp}(0.45),
 \end{equation}
 
 with observations restricted to the interval $(0,T_{\max})$, where
-$T_{\max}=10$. If fewer than five observations were obtained, the subject was assigned an equally spaced observation schedule. For the regular observation scenario, measurement occasions were fixed on an equally spaced grid.
-
-% ----------------------------------------------------------
-\begin{comment}
-
-\paragraph{Informative missingness.}
-
-In simulations including missing observations, the probability that an outcome
-was observed depended on the current disease severity. Specifically, defining
-
-\begin{equation}
-q_{ij}
-=
-\frac{1}{H}
-\sum_{h=1}^{H}
-|Y_{ij}^{(h)}|,
-\end{equation}
-
-the observation probability was
-
-\begin{equation}
-p_{ij}
-=
-\mathrm{logit}^{-1}
-(0.5+0.5q_{ij}).
-\end{equation}
-
-Each outcome was observed independently according to
-
-\[
-R_{ij}^{(h)}
-\sim
-\mathrm{Bernoulli}(p_{ij}),
-\]
-
-where $R_{ij}^{(h)}=1$ indicates an observed measurement. When missingness was disabled, all generated measurements were retained.
-
-\end{comment}
-
-Representative sample mean trajectories, color-coded by cluster, are shown in Appendix Figure~\ref{fig:sim2} for each outcome (see Appendix Section \ref{sec:sim2_appendix}).
-
+$T_{\max}=10$. If fewer than five observations were obtained, we assigned eight equally spaced visits from zero to ten. Regular measurements occurred at times $1,\ldots,10$. Figure~\ref{fig:sim2} shows representative trajectories.
 
 \subsection{Real-World Longitudinal Datasets}
-To evaluate the proposed framework on real-world longitudinal data, we
-consider four benchmark datasets from different biomedical domains:
-PBC2, HEART, PAQUID, and AIDS. These datasets represent diverse
-longitudinal scenarios, including chronic disease progression, postoperative monitoring, cognitive aging, and infectious disease evolution. They differ in terms of cohort size, number of repeated measurements, observation frequency, and the complexity of the underlying temporal processes. All datasets contain multiple observations per subject collected at irregular time points, resulting in unbalanced longitudinal structures. Details on the datasets can be found in Appendix Section \ref{sec:application_appendix}.
+We considered four longitudinal biomedical datasets covering chronic liver disease (PBC2), HIV infection (AIDS), postoperative cardiac monitoring (HEART) and cognitive aging (PAQUID). Details on the markers and endpoints are provided in Appendix~\ref{sec:application_appendix}. Within each dataset, all methods used the same subjects and follow-up definition. We requested three clusters, except for HEART where we requested two.
+
+RankWalk used the same window width as in the irregular simulations. For PBC2 and AIDS we used five neighbors and 50\% overlap. For HEART and PAQUID we used ten neighbors and 80\% overlap. We averaged visit embeddings for PBC2, AIDS and HEART, including standardized time as a node feature. For PAQUID, we concatenated the embeddings in chronological order with zero padding and omitted the time feature. We used the simulation training settings for PBC2. For AIDS we used 200 epochs, 15 walk steps and $K=5$. For HEART and PAQUID we used 100 epochs, five steps and $K=5$. We used 100 starts for all clinical $k$-means fits on the graph embeddings, fPCA scores and TS2Vec representations.
+
+For DTW, kml3d, TAPIO, TS2Vec and VaDER, we linearly interpolated each marker on 32 equally spaced points spanning the cohort's observation period, retaining boundary values beyond each subject's observed range. Entirely unobserved markers were replaced by the corresponding cohort mean. Each marker was subsequently standardized across subjects and grid points. We included a control using only the number of distinct visits and the minimum, maximum, mean, standard deviation and range of observation times.
+
+To compute concordance, we ordered clusters by mean observed follow-up, assigning higher risk to clusters with shorter follow-up. Both the ordering and the evaluation used the same participants. We computed the log-rank statistic directly from the cluster assignments. The endpoints were excluded from representation learning and clustering. We combined paired graph fits with benchmark results from the same archived datasets, adding clinical runs of DTW, kml3d and the two TAPIO variants.
 
 \section{Results and Discussion}
 \label{sec:results}
 
-The obtained results from the first simulation demonstrate that the proposed RankWalk approach is highly competitive with established statistical methods for longitudinal clustering (Appendix Figure~\ref{fig:sim1_results}, Appendix Section \ref{sec:results_appendix}). Across the 50 simulation replicates, RankWalk consistently achieves clustering performance comparable to the strongest baseline methods, including fPCA and DTW, while outperforming the deep learning approaches TS2Vec and VaDER. The strong performance of functional principal component analysis (fPCA) is expected, as the simulated trajectories are generated from smooth functional mean curves that closely match the assumptions underlying FPCA. Similarly, DTW benefits from the regular sampling design and the relatively smooth temporal trajectories. In contrast, TS2Vec and VaDER exhibit lower clustering accuracy and substantially higher variability across simulation runs, suggesting that these generic deep representation learning approaches are less well suited to this relatively small stringent functional longitudinal dataset. Overall, these results indicate that the proposed graph-based representation learning framework can achieve performance comparable to specialized longitudinal modeling techniques while providing a flexible representation of temporal and structural relationships among observations.
-
-When a randomly selected longitudinal variable is additionally corrupted by noise in each simulation replicate, clear differences in robustness between the competing methods emerge (Figure~\ref{fig:sim1_noise_results}). Since only a subset of the measured outcomes remains informative, methods relying on global trajectory representations become substantially more sensitive to the corrupted variable. This effect is particularly evident for fPCA, whose performance degrades considerably, while DTW also exhibits a noticeable reduction in clustering accuracy. TS2Vec likewise shows limited robustness in this setting.
-
-In contrast, RankWalk remains remarkably stable and consistently achieves the highest clustering performance across simulation replicates. This robustness stems from the proposed graph construction strategy, where neighborhood relationships are estimated through rank aggregation across multiple randomly sampled feature subspaces. As many subspaces do not contain the corrupted variable, the influence of the noisy measurements is naturally attenuated, resulting in more reliable similarity estimates. Among the competing methods, only kml3d remains consistently competitive, although RankWalk achieves the strongest overall performance. These findings demonstrate that the proposed graph-based representation learning framework is particularly robust when only a subset of longitudinal variables is affected by measurement noise.
-
-
-\begin{figure*}[t]
-    \centering
-    \includegraphics[width=0.49\linewidth]{Figures/sim1_regular_random.pdf}
-    %\vspace{0.4cm}
-    \includegraphics[width=0.49\linewidth]{Figures/sim1_regular_random_heatmap.pdf}
-    \caption{Simulation 1 -- Clustering performance on \textit{noisy} synthetic longitudinal multivariate trajectories (see Section \ref{sec:sim1}). The subject and variable-specific noise levels were set to $\sigma_{i} = 3$, where $i \in \{1,...,5\}$. The global measurement error was set to $\eta=3$. (a) We randomly replaced a single $\sigma_{i}$ with a value out of $[3,20]$ in each iteration. The number of clusters is set to the known ground-truth $K=4$. The results are based on 50 iterations. (b) Pairwise dominance heatmap showing the proportion of simulation replicates in which the method on the $x$-axis achieved a higher ARI than the method on the $y$-axis. Ties are excluded from the calculation, with values close to one indicating consistent superiority across simulation runs.}
-    \label{fig:sim1_noise_results}
-\Description{Clustering accuracy and pairwise wins for the corrupted marker setting of Simulation 1.}
-\end{figure*}
-
-
-The third simulation investigates a more challenging setting characterized by nonlinear temporal dynamics and latent regime transitions. In contrast to the previous experiments, cluster membership is not defined solely by smooth mean trajectories, but by subject-specific dynamic processes generated through cluster-dependent Markov transitions, nonlinear evolution, and transient perturbations. Under this setting, classical trajectory-based approaches show substantially reduced performance (see Figure \ref{fig:sim2_results}). In particular, kml3d performs poorly, indicating that methods relying on predefined longitudinal trajectory structures are not able to adequately capture complex dynamic behavior. Functional PCA achieves moderate performance, but remains limited by its assumption of smooth low-dimensional functional representations.
-
-In contrast, methods designed to capture temporal dependencies, including DTW and TS2Vec, achieve substantially improved clustering accuracy. RankWalk frequently recovers the true cluster structure with near-perfect accuracy. In the archived reproduction with observed markers, TS2Vec has the higher mean ARI (0.961 versus 0.911). This performance highlights the advantage of integrating temporal connectivity with adaptive similarity relationships in a graph representation. By jointly exploiting within-subject temporal evolution and cross-subject structural similarity, RankWalk can capture complex longitudinal patterns without requiring explicit assumptions about the underlying trajectory shape. These results demonstrate the ability of the proposed framework to model heterogeneous nonlinear longitudinal processes beyond classical functional representations.
-
-In a subsequent evaluation, we compared the clustering performance of RankWalk on datasets with regular and irregular sampling intervals. As shown in Appendix Figures~\ref{fig:sim1_reg_vs_irreg} and \ref{fig:sim2_reg_vs_irreg}, the proposed sliding-window strategy for transforming irregularly sampled observations into a regular temporal grid performs well, resulting in only a small change in clustering performance. These findings indicate that the proposed graph construction framework is robust to irregular measurement schedules commonly encountered in real-world longitudinal studies.
-
-
-\begin{figure*}[t]
-    \centering
-    \includegraphics[width=0.49\linewidth]{Figures/sim2_regular.pdf}
-    %\vspace{0.4cm}
-    \includegraphics[width=0.49\linewidth]{Figures/sim2_regular_heatmap.pdf}
-    \caption{Simulation 2 -- Clustering performance on synthetic longitudinal multivariate trajectories with nonlinear regime-switching dynamics (see Section \ref{sec:sim2}). The number of clusters is set to the known ground-truth $K=4$. The results are based on 50 iterations. (a) Results are shown as boxplots. (b) Pairwise dominance heatmap showing the proportion of simulation replicates in which the method on the $x$-axis achieved a higher ARI than the method on the $y$-axis. Ties are excluded from the calculation, with values close to one indicating consistent superiority across simulation runs.}
-    \label{fig:sim2_results}
-\Description{Clustering accuracy and pairwise wins under the regime-switching process of Simulation 2.}
-\end{figure*}
-
-In addition, we evaluated the proposed approach on four real-world longitudinal benchmark datasets using survival-based evaluation of the obtained clustering structure. The evaluation was performed using the concordance index (c-index) and the log-rank test statistic. The c-index measures the concordance between the ordering of survival times and the risk ordering induced by cluster assignments, where values closer to one indicate stronger agreement.
-
-To assess the separation between the survival distributions of the identified clusters, we additionally report the $\chi^2$ statistic from the log-rank test. The log-rank test evaluates the null hypothesis that the survival functions are equal across clusters, with larger $\chi^2$ values indicating stronger evidence against this hypothesis. The significance of the test depends on the degrees of freedom, given by the number of clusters minus one. The paired clinical analysis uses two clusters for HEART and three for the other cohorts.
-
-Since longitudinal measurements in real-world cohorts are frequently acquired at irregular time points, we included functional principal component analysis (fPCA) as the main comparator, as it explicitly supports irregularly sampled trajectories. Deep generative approaches such as VaDER were not included in this comparison because they did not show competitive performance in the synthetic experiments and therefore did not provide a reliable baseline for real-world evaluation. Table~\ref{tab:performance} summarizes the results. In the original analysis, RankWalk achieved higher C-index values and substantially increased log-rank $\chi^2$ statistics compared with fPCA. The largest improvement was observed for the HEART dataset, where RankWalk increased the C-index from $0.57$ to $0.71$ and improved the survival separation statistic from $4.81$ to $52.25$. While the fPCA-based clustering did not reach statistical significance for this cohort, the RankWalk-based clustering resulted in a highly significant separation of survival curves. Similar improvements were observed for PBC2 and AIDS, where both approaches produced significant survival separation, but RankWalk yielded substantially stronger evidence. The original PAQUID analysis assigned dementia events to time zero. We retain those values for traceability and use the corrected endpoint in Table~\ref{tab:mvclinical}.
-
-Overall, these results suggest that representing irregular longitudinal data as graphs, combining within-subject temporal dependencies with cross-subject similarity relationships, enables the identification of trajectory patterns that are more strongly associated with survival outcomes than functional representations based on low-dimensional trajectory bases.
-
-\begin{table}[ht]
+\begin{table*}[t]
 \centering
-\caption{Original benchmark results (mean $\pm$ SD). The PAQUID row uses the historical time-zero endpoint and should be excluded from clinical interpretation.}
-\label{tab:performance}
-\begin{tabular}{llcc}
-\hline
-\textbf{Dataset} & \textbf{Method} & \textbf{c-index} & \textbf{$\chi^2$} \\
-\hline
-\multirow{2}{*}{PBC2}
-  & RankWalk & $0.78 \pm 0.02$ & $246.91 \pm 20.85$ \\
-  & fPCA     & $0.76$          & $127.50$ \\
-\hline
-\multirow{2}{*}{AIDS}
-  & RankWalk & $0.69 \pm 0.00$ & $105.86 \pm 6.80$ \\
-  & fPCA     & $0.64$ & $53.09$ \\
-\hline
-\multirow{2}{*}{HEART}
-  & RankWalk & $0.71 \pm 0.02$ & $52.25 \pm 7.96$ \\
-  & fPCA     & $ 0.57$ & $4.81$ \\
-\hline
-\multirow{2}{*}{PAQUID}
-  & RankWalk & $0.70 \pm 0.02$ & $39.80 \pm 6.64$ \\
-  & fPCA     & $0.66$ & $5.06$ \\
-\hline
-\end{tabular}
-\end{table}
-
-\subsection{Paired comparison with Multi-View RankWalk}
-\label{sec:paired}
-For this exploratory comparison, we refit both variants on the same archived data with matched seeds. The original figures and Table~\ref{tab:performance} retain the initial experiments. Tables~\ref{tab:mvsim} and~\ref{tab:mvclinical} report the separate paired analysis.
-
-\begin{table}[t]
-\caption{Mean ARI over 50 paired datasets per setting, each with 200 subjects. $\Delta$ is Multi-View minus original RankWalk.}
-\label{tab:mvsim}
-\centering
-\small
-\begin{tabular}{@{}lrrr@{}}
+\caption{Recovery of the four simulated groups under regular sampling. Entries are mean ARI $\pm$ standard deviation over 50 datasets, except for VaDER in Simulation~2 (49 successful fits). Bold values indicate the highest mean in each column.}
+\label{tab:simulation}
+\begin{tabular*}{.93\textwidth}{@{\extracolsep{\fill}}lccc@{}}
 \toprule
-Setting & RankWalk & Multi-View & $\Delta$\\
+Method & Simulation 1 (clean) & Simulation 1 (noisy) & Simulation 2 \\
 \midrule
 \TableRows{simulation_rows}
 \bottomrule
-\end{tabular}
-\end{table}
+\end{tabular*}
+\end{table*}
 
-We concatenate visit embeddings in temporal order for regular simulations and interpolate them onto ten common time points for irregular simulations. We use observed markers only and run $k$-means with 50 starts and four clusters. In Simulation~1, the largest gain occurs when a single random curve is drawn per subject as in Section~\ref{sec:sim1}, whereas the original simulation code redraws the coefficients at each visit. For regular Simulation~2, the gain is small (paired bootstrap 95\% interval for the mean difference $[-0.013,0.027]$, 20,000 resamples of datasets).
+\subsection{Multivariate Longitudinal Trajectories}
+In Simulation~1, RankWalk attained a mean ARI of 0.990 under both regular measurement designs (Table~\ref{tab:simulation}). In the clean setting, the corresponding means for Single view and fPCA were 0.924 and 0.913, respectively. The comparatively high accuracy of fPCA is consistent with the smooth cluster-specific mean functions. RankWalk improved upon Single view in 48 of the 50 datasets and tied in the remaining two (Appendix Figure~\ref{fig:sim1_results}).
 
-\begin{table}[t]
-\caption{Paired clinical refits. Entries give mean C-index and log-rank $\chi^2$ across fits. The PAQUID endpoint uses age at dementia onset (\texttt{agedem}).}
-\label{tab:mvclinical}
+\begin{figure*}[t]
 \centering
-\small
-\begin{tabular}{@{}lrrrcrr@{}}
+\includegraphics[width=.49\linewidth]{Figures/S1_noisy.pdf}\hfill
+\includegraphics[width=.49\linewidth]{Figures/S1_noisy_heatmap.pdf}
+\caption{Simulation~1 with a randomly selected marker variance. Left, distributions of ARI over 50 datasets, with individual replicates and boxplots. Right, the fraction of paired comparisons in which the column method attained a higher ARI than the row method, excluding ties. Methods are ordered by median ARI.}
+\label{fig:noise}
+\Description{RankWalk attains the highest mean ARI. Weighted TAPIO and the single graph are close on average.}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{Clinical applications. For each cohort we report the mean concordance index (C) $\pm$ between-fit standard deviation and the mean log-rank statistic ($\chi^2$). Bold values indicate the highest mean C among methods using markers. The \emph{Visit times} control uses only the observation schedule. DTW with partitioning around medoids is deterministic.}
+\label{tab:clinical}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
 \toprule
-& & \multicolumn{2}{c}{RankWalk} && \multicolumn{2}{c}{Multi-View}\\
-\cmidrule{3-4}\cmidrule{6-7}
-Cohort & $n$ & C & $\chi^2$ && C & $\chi^2$\\
+& \multicolumn{2}{c}{PBC2} & \multicolumn{2}{c}{AIDS} & \multicolumn{2}{c}{HEART} & \multicolumn{2}{c}{PAQUID} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Method & \multicolumn{1}{c}{C} & $\chi^2$ & \multicolumn{1}{c}{C} & $\chi^2$ & \multicolumn{1}{c}{C} & $\chi^2$ & \multicolumn{1}{c}{C} & $\chi^2$ \\
 \midrule
 \TableRows{clinical_rows}
 \bottomrule
-\end{tabular}
-\end{table}
+\end{tabular*}
+\end{table*}
 
-We use the cohort-specific graph settings and average visit embeddings, except for PAQUID where we concatenate and zero-pad them. Each fit uses 100 $k$-means starts. We repeat the analysis 20 times per cohort and 30 times for PAQUID. Multi-View increases concordance on AIDS and decreases it on the other three cohorts. The C-index uses clusters ordered by mean observed follow-up in the same participants. These descriptive associations may reflect visit timing and censoring and do not establish prospective risk prediction.
+When the variance of one randomly selected marker was allowed to vary, weighted TAPIO and Single view attained similar mean ARIs of 0.938 and 0.936. There was substantial variation between datasets, particularly for fPCA and DTW (Figure~\ref{fig:noise}). RankWalk exceeded weighted TAPIO on 32 datasets, tied on 16 and obtained a lower ARI on two. The win rate of 0.94 in the heatmap therefore applies to the 34 comparisons with distinct scores.
+
+The largest difference between the two graph representations occurred when the random quadratic curve was shared across all visits of a subject. Here the mean ARI increased from 0.782 to 0.980. The mean paired difference was 0.197, with an exploratory 95\% bootstrap interval of $[0.176,0.220]$ based on 20,000 resamples of the 50 datasets. Centering removes the additive subject-specific marker effects from the neighborhood calculation. It preserves variation due to the slope and curvature of the individual trajectory.
+
+\subsection{Nonlinear Regime-Switching Dynamics}
+In Simulation~2, TS2Vec achieved the highest mean ARI (0.961), followed by RankWalk (0.918) and Single view (0.911). TS2Vec exceeded RankWalk on 40 datasets, with seven losses and three ties (Figure~\ref{fig:regime}). One VaDER fit failed due to a singular covariance matrix. We used the available paired replicates for comparisons involving this method.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.49\linewidth]{Figures/S2_regular.pdf}\hfill
+\includegraphics[width=.49\linewidth]{Figures/S2_regular_heatmap.pdf}
+\caption{Simulation~2 with regular measurement times. The left panel displays the distribution of ARI. The right panel reports the proportion of wins by the column method among non-tied pairs. Comparisons involving VaDER use the 49 available datasets before excluding ties.}
+\label{fig:regime}
+\Description{TS2Vec has the highest mean adjusted Rand index, followed by RankWalk and Single view.}
+\end{figure*}
+
+The additional neighborhood structure had a smaller effect in this setting. The mean paired difference between RankWalk and Single view was 0.007, with a 95\% bootstrap interval of $[-0.013,0.027]$. Three of the four groups differ substantially in their average response levels. Similarity in marker levels alone may therefore identify much of the group structure. With irregular measurements, RankWalk achieved mean ARIs of 0.994 and 0.955 in Simulations~1 and~2, compared with 0.905 and 0.921 for Single view (Appendix Figure~\ref{fig:sampling}). The irregular designs change the observation schedules as well as the aggregation of visit embeddings.
+
+\subsection{Clinical Applications}
+Table~\ref{tab:clinical} summarizes the application of all nine approaches to the four clinical cohorts. We repeated the paired comparison of the two graph representations 20 times per dataset and 30 times for PAQUID. The other approaches were repeated ten times, except for a single deterministic DTW fit per cohort. One VaDER fit failed on HEART. Some VaDER fits returned fewer groups than requested. Two fits each on HEART and PAQUID yielded a single group. We retained their concordance of 0.5 and omitted the undefined log-rank statistics, leaving seven and eight statistics, respectively.
+
+The second graph increased concordance on AIDS, where RankWalk achieved 0.781 compared with 0.688 for Single view. The mean log-rank statistic increased from 103.4 to 241.5. In this application each subject was characterized by a single longitudinal marker, the CD4 cell count. The two TAPIO variants yielded identical scores since both feature draws select the same marker.
+
+On PBC2 and HEART, Single view attained the highest concordance among methods using longitudinal markers (0.784 and 0.701, respectively). In PAQUID, weighted TAPIO attained the highest mean concordance (0.766), followed by kml3d (0.760) and Single view (0.759). The largest mean log-rank statistic in this cohort was obtained by kml3d. The two criteria address different aspects of the clustering, as the log-rank statistic compares survival curves without imposing the cluster ordering used for concordance.
+
+The observation schedule alone yielded concordance indices of 0.835 on AIDS and 0.705 on HEART. Patients with longer follow-up have more opportunities to contribute measurements. The apparent separation of these groups may therefore reflect follow-up duration, censoring and observation frequency. Variation across repeated fits measures sensitivity to the fitting procedure on a fixed cohort. Assessing prospective risk would require an independent sample and a specified prediction time.
 
 \section{Conclusion}
 \label{sec:conclusion}
-
-We presented RankWalk, a graph contrastive learning framework for clustering multivariate longitudinal data. By representing longitudinal observations as a heterogeneous graph that jointly captures temporal dependencies within subjects and structural similarities across subjects, the proposed method learns low-dimensional representations tailored to longitudinal clustering. The integration of robust graph construction, anchor-guided structural sampling, and weighted contrastive learning enables RankWalk to identify meaningful trajectory patterns without relying on predefined trajectory models or labeled data. Experimental results on two complementary simulation studies and four real-world biomedical benchmark datasets demonstrated that the proposed framework achieves competitive or superior clustering performance compared with established statistical and deep learning approaches while remaining robust to measurement noise and irregular sampling. Multi-View RankWalk improved mean ARI most in Simulation~1, while the preferred representation in clinical data depended on the cohort. Future work will investigate extensions to dynamic graph architectures, missing data mechanisms, and multimodal longitudinal datasets to further improve representation learning in complex biomedical applications.
-
-%%
-%% The acknowledgments section is defined using the "acks" environment
-%% (and NOT an unnumbered section). This ensures the proper
-%% identification of the section in the article metadata, and the
-%% consistent spelling of the heading.
+We presented RankWalk, a graph contrastive learning framework for clustering multivariate longitudinal data. The same observations are linked according to marker levels and deviations from subject-specific means. Anchor-guided structural sampling and weighted contrastive learning provide two complementary representations of each trajectory. Combining them improved recovery most clearly in the first simulation. In the regime-switching setting TS2Vec obtained the highest mean ARI. The clinical applications illustrate that the contribution of the two neighborhood structures depends on the cohort. The additional graph requires a second encoder fit, and the present comparison does not isolate its effect from the increase in representation dimension. Future work will investigate how to account for the observation process and how to assign new patients using partial trajectories.
 
 \section*{Code Availability}
-Both variants and the paired results are available on the \href{https://github.com/pievos101/RankWalk/tree/codex-results}{\texttt{codex-results} branch of RankWalk on GitHub}.
+The \href{https://github.com/pievos101/RankWalk/tree/codex-results}{RankWalk repository on GitHub} provides the code, results and manuscript on the \texttt{codex-results} branch.
 
-%\begin{acks}
 \section*{Acknowledgments}
+The author used OpenAI's ChatGPT to assist with English language editing and the design of Figure~1. OpenAI Codex assisted with implementation, evaluation, figure preparation and manuscript revision.
 
-The authors used OpenAI's ChatGPT (GPT-5.5) to assist with improving the English language and readability of the manuscript. In addition, Figure 1 was created with the assistance of ChatGPT. OpenAI Codex assisted with the Multi-View implementation, evaluation and manuscript revision.
-
-%\end{acks}
-
-%\begin{comment}
 \section*{Ethics and Privacy Statement}
 
 This paper presents a methodological contribution to longitudinal graph representation learning. No new human subject data were collected, and experiments were conducted using benchmark datasets with appropriate permissions or approvals.% The proposed method is intended as a general machine learning technique; ethical, privacy, and fairness considerations primarily arise from the application domain and the data used rather than from the algorithm itself.
@@ -1131,76 +929,34 @@ This paper presents a methodological contribution to longitudinal graph represen
 
 \subsection{Simulation 1}
 \label{sec:sim1_appendix}
-See Appendix Table \ref{tab:mean_trajectories}.
+Table~\ref{tab:mean_trajectories} gives the five mean functions. Only the first two outcomes have distinct functions for all four groups.
 
 \begin{table}[ht]
 \centering
-\caption{Cluster-specific mean trajectories}
+\caption{Simulation~1. Mean trajectories by group and outcome. We use $a=-10+6t-0.4t^2$ and $b=-2t+0.1t^2$.}
 \label{tab:mean_trajectories}
-\begin{tabular}{cl}
-\hline
-\textbf{Outcome $h$} & \textbf{Mean trajectories} \\
-\hline
-
-$h=1$ &
-\begin{tabular}[t]{l}
-cluster 1: $f^{(1)}_{c1}(t) = 8t - 0.6t^{2}$ \\
-cluster 2: $f^{(1)}_{c2}(t) = 20 - 6t + 0.3t^{2}$ \\
-cluster 3: $f^{(1)}_{c3}(t) = 0$ \\
-cluster 4: $f^{(1)}_{c4}(t) = 20$
-\end{tabular}
-\\[6pt]
-\hline
-$h=2$ &
-\begin{tabular}[t]{l}
-cluster 1: $f^{(2)}_{c1}(t) = t$ \\
-cluster 2: $f^{(2)}_{c2}(t) = -t$ \\
-cluster 3: $f^{(2)}_{c3}(t) = -7t + 0.5t^{2}$ \\
-cluster 4: $f^{(2)}_{c4}(t) = -20 + t$
-\end{tabular}
-\\[6pt]
-\hline
-$h=3$ &
-\begin{tabular}[t]{l}
-cluster 1: $f^{(3)}_{c1}(t) = -10 + 6t - 0.4t^{2}$ \\
-cluster 2: $f^{(3)}_{c2}(t) = -10 + 6t - 0.4t^{2}$ \\
-cluster 3: $f^{(3)}_{c3}(t) = 0.2t$ \\
-cluster 4: $f^{(3)}_{c4}(t) = 0.2t$
-\end{tabular}
-\\[6pt]
-\hline
-$h=4$ &
-\begin{tabular}[t]{l}
-cluster 1: $f^{(4)}_{c1}(t) = -1 + t$ \\
-cluster 2: $f^{(4)}_{c2}(t) = -1 + t$ \\
-cluster 3: $f^{(4)}_{c3}(t) = -1 + t$ \\
-cluster 4: $f^{(4)}_{c4}(t) = 10 + 2t - 0.2t^{2}$
-\end{tabular}
-\\[6pt]
-\hline
-$h=5$ &
-\begin{tabular}[t]{l}
-cluster 1: $f^{(5)}_{c1}(t) = -2t + 0.1t^{2}$ \\
-cluster 2: $f^{(5)}_{c2}(t) = -2t + 0.1t^{2}$ \\
-cluster 3: $f^{(5)}_{c3}(t) = -2t + 0.1t^{2}$ \\
-cluster 4: $f^{(5)}_{c4}(t) = -2t + 0.1t^{2}$
-\end{tabular}
-\\
-
-\hline
-\end{tabular}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccccc@{}}
+\toprule
+$h$ & Group 1 & Group 2 & Group 3 & Group 4 \\
+\midrule
+1 & $8t-0.6t^2$ & $20-6t+0.3t^2$ & $0$ & $20$ \\
+2 & $t$ & $-t$ & $-7t+0.5t^2$ & $-20+t$ \\
+3 & $a$ & $a$ & $0.2t$ & $0.2t$ \\
+4 & $t-1$ & $t-1$ & $t-1$ & $10+2t-0.2t^2$ \\
+5 & $b$ & $b$ & $b$ & $b$ \\
+\bottomrule
+\end{tabular*}
 \end{table}
 
-
 \begin{figure}[ht]
-  \centering
- \includegraphics[width=\linewidth]{Figures/Fig_sim1.pdf}
-  \caption{Simulation 1: Longitudinal simulated multivariate data.
-   For each longitudinal outcome variable the mean trajectories for each cluster are displayed. See Section \ref{sec:sim1} for details.}
+\centering
+\includegraphics[width=\linewidth]{Figures/S1_clean_means.pdf}
+\caption{Simulation~1. Individual trajectories for five subjects per group (gray) and empirical means for all 50 subjects per group (color) in the first regular clean dataset. Panels correspond to the five outcomes.}
 \label{fig:sim1}
-\Description{Outcome trajectories across the four simulated groups in Simulation 1.}
+\Description{Groups differ most in the first two outcomes, while the mean trajectories overlap for the fifth outcome.}
 \end{figure}
-
 
 \subsection{Simulation 2}
 \label{sec:sim2_appendix}
@@ -1257,96 +1013,49 @@ representing an unstable but non-chaotic process, and
 representing a relapsing-remitting dynamic pattern.
 
 
+
 \begin{figure}[ht]
-  \centering
- \includegraphics[width=\linewidth]{Figures/Fig_sim2.pdf}
-  \caption{Simulation 2: Nonlinear regime-switching longitudinal dynamics. For each longitudinal outcome variable the mean trajectories for each cluster are displayed. See Section \ref{sec:sim2} for details.}
-  %\Description{A woman and a girl in white dresses sit in an open car.}
+\centering
+\includegraphics[width=\linewidth]{Figures/S2_regular_means.pdf}
+\caption{Simulation~2. Individual trajectories for five subjects per group (gray) and empirical group means (color) for each of the five outcomes in the first regular dataset.}
 \label{fig:sim2}
-\Description{Group means by time and outcome in Simulation 2.}
+\Description{The five panels show differences in outcome levels and longitudinal variation between simulated groups.}
 \end{figure}
 
 \section{Details on Real-World Data}
 \label{sec:application_appendix}
+\subsection{PBC2}
+The PBC2 dataset contains repeated biochemical measurements from patients with primary biliary cirrhosis enrolled in a Mayo Clinic study. We used albumin, alkaline phosphatase, serum bilirubin and SGOT, applying $\log(1+x)$ to each marker. The analysis comprised 312 patients with 140 deaths.
 
-\subsubsection{PBC2}
-The PBC2 dataset contains longitudinal observations from patients diagnosed
-with primary biliary cirrhosis (PBC), a chronic liver disease characterized by
-progressive deterioration of liver function. The data originate from a
-clinical study conducted at the Mayo Clinic and contain repeated biochemical
-measurements collected during patient follow-up.
-The dataset includes 312 patients and a total of 1,945 longitudinal
-observations. Each patient contributes a varying number of measurements,
-resulting in an unbalanced longitudinal design. The repeated measurements
-include several clinical biomarkers related to liver function and disease
-severity, such as serum bilirubin, serum cholesterol, albumin, alkaline
-phosphatase, SGOT, platelet count, and prothrombin time. In addition to
-longitudinal biomarker measurements, the dataset contains survival-related
-information, including transplantation and mortality outcomes. The PBC2
-dataset therefore represents a setting with heterogeneous disease progression
-patterns and irregular follow-up schedules.
+\subsection{AIDS}
+The AIDS dataset contains longitudinal CD4 cell counts from HIV-infected individuals monitored in a clinical study. We used 1,405 measurements from 467 patients, of whom 188 died during follow-up.
 
-\subsubsection{HEART}
-The HEART dataset is a longitudinal clinical dataset describing patients
-with heart valve disease who were monitored following aortic valve replacement surgery. The dataset was designed for joint modeling studies of longitudinal biomarkers and survival outcomes.
-The dataset contains 256 patients with 988 longitudinal observations,
-corresponding to approximately 3.86 repeated measurements per patient on
-average. Measurements were collected at patient-specific follow-up times,
-leading to an unbalanced observation structure. The longitudinal variables
-include indicators of cardiac function, such as valve gradient, left
-ventricular mass index, and ejection fraction, together with baseline
-demographic and clinical characteristics. The dataset captures heterogeneous
-postoperative recovery patterns and variability in long-term cardiac
-development between patients.
+\subsection{HEART}
+The HEART dataset describes 256 patients monitored following aortic valve replacement surgery, with 54 deaths. The longitudinal markers were log left ventricular mass index, ejection fraction and log valve gradient. Subjects differed in the number and timing of follow-up measurements.
 
-\subsubsection{PAQUID}
-The PAQUID dataset originates from a large prospective cohort study investigating cognitive and functional aging in elderly individuals in
-France. The study was initiated to characterize age-related changes in
-cognitive performance, functional status, and health outcomes over extended
-follow-up periods.
-The original cohort consists of 3,675 participants followed longitudinally over several years. Participants underwent repeated assessments including cognitive tests, functional measurements, and demographic and health-related evaluations. Due to the long-term population-based design, subjects differ substantially in the number of available follow-up visits and observation intervals. The resulting data structure is highly unbalanced, with slowly evolving individual trajectories reflecting heterogeneous aging processes.
-
-\subsubsection{AIDS}
-The AIDS dataset contains longitudinal measurements collected from HIV-infected
-individuals enrolled in a clinical study investigating disease progression.
-The primary longitudinal marker is the CD4 cell count, which is an important
-indicator of immune system status in HIV infection.
-The paired analysis uses the archived AIDS cohort of 467 patients, with observation times varying across individuals. In addition to CD4 measurements, the dataset contains baseline covariates and treatment-related information. The AIDS dataset represents a challenging longitudinal setting due to substantial between-patient heterogeneity, irregular measurement schedules, and diverse disease progression trajectories.
+\subsection{PAQUID}
+The PAQUID cohort was initiated to characterize changes in cognitive and functional status in older adults in France. We included participants with more than three visits and used MMSE, CES-D, BVRT and IST scores. Follow-up was measured from the first observed age to the age at dementia onset or censoring (\texttt{agedem}). Restricting the analysis to complete endpoint information and positive follow-up yielded 288 participants and 103 dementia events.
 
 \section{Additional Supporting Results}
 \label{sec:results_appendix}
+Figure~\ref{fig:sim1_results} gives the full comparison for the clean setting of Simulation~1. Figure~\ref{fig:sampling} compares the two graph representations under alternative sampling designs and under a shared subject-specific random curve.
 
-\subsection{Results on Simulation 1}
-See Appendix Figure \ref{fig:sim1_results}.
-\begin{figure*}[t]
-    \centering
-    \includegraphics[width=0.49\linewidth]{Figures/sim1_regular.pdf}
-    %\vspace{0.4cm}
-    \includegraphics[width=0.49\linewidth]{Figures/sim1_regular_heatmap.pdf}
-    \caption{Simulation 1 -- Clustering performance on synthetic longitudinal multivariate trajectories (see Section \ref{sec:sim1}). The subject and variable-specific noise levels were set to $\sigma_{i} = 5$, where $i \in \{1,...,5\}$. The global measurement error was set to $\eta=3$. (a) The number of clusters is set to the known ground-truth $K=4$. The results are based on 50 iterations. (b) Pairwise dominance heatmap showing the proportion of simulation replicates in which the method on the $x$-axis achieved a higher ARI than the method on the $y$-axis. Ties are excluded from the calculation, with values close to one indicating consistent superiority across simulation runs.}
-    \label{fig:sim1_results}
-\Description{Clustering accuracy and pairwise wins for regular Simulation 1.}
+\begin{figure*}[ht]
+\centering
+\includegraphics[width=.49\linewidth]{Figures/S1_clean.pdf}\hfill
+\includegraphics[width=.49\linewidth]{Figures/S1_clean_heatmap.pdf}
+\caption{Simulation~1 with regular visits and equal marker effect variances. Left, ARI across 50 datasets. Right, the fraction of non-tied datasets on which the column method exceeded the row method. RankWalk tied Single view twice and won the other 48 comparisons.}
+\label{fig:sim1_results}
+\Description{The distributions of the adjusted Rand index and paired comparisons favor RankWalk in the clean setting.}
 \end{figure*}
 
-\subsection{Regular vs Irregular Time Measures}
-Figures~\ref{fig:sim1_reg_vs_irreg} and~\ref{fig:sim2_reg_vs_irreg} show the original RankWalk results. Table~\ref{tab:mvsim} compares both methods under regular and irregular sampling.
-
-\begin{figure}[ht]
-    \centering
-    \includegraphics[width=0.83\linewidth]{Figures/RankWalk_sim1_reg_vs_irreg.pdf}
-    %\vspace{0.4cm}
-    \caption{Simulation 1 -- RankWalk on regular versus irregular time measurements.}
-    \label{fig:sim1_reg_vs_irreg}
-\Description{Distributions of RankWalk ARI for regular and irregular observations in Simulation 1.}
-\end{figure}
-
-\begin{figure}[ht]
-    \centering
-    \includegraphics[width=0.83\linewidth]{Figures/RankWalk_sim2_reg_vs_irreg.pdf}
-    \caption{Simulation 2 -- RankWalk on regular versus irregular time measurements.}
-    \label{fig:sim2_reg_vs_irreg}
-\Description{Distributions of RankWalk ARI for regular and irregular observations in Simulation 2.}
-\end{figure}
+\begin{figure*}[ht]
+\centering
+\includegraphics[width=.49\linewidth]{Figures/S1_sampling.pdf}\hfill
+\includegraphics[width=.49\linewidth]{Figures/S2_sampling.pdf}
+\caption{Regular and irregular observation times in Simulation~1 (left) and Simulation~2 (right). The shared curve design in Simulation~1 retains the same random quadratic coefficients across the ten regular visits of each subject. Each row represents 50 datasets.}
+\label{fig:sampling}
+\Description{RankWalk attains a higher mean ARI than Single view in both irregular settings. The largest difference occurs under the shared curve design.}
+\end{figure*}
 
 \end{document}
-\endinput

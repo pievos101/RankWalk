@@ -1,0 +1,217 @@
+"setting","row","column","paired","column_wins","row_wins","ties"
+"S1_clean","TS2Vec","VaDER",50,24,26,0
+"S1_clean","TAPIO PC1","VaDER",50,13,37,0
+"S1_clean","TAPIO weighted","VaDER",50,2,48,0
+"S1_clean","DTW","VaDER",50,0,50,0
+"S1_clean","kml3d","VaDER",50,0,50,0
+"S1_clean","fPCA","VaDER",50,0,50,0
+"S1_clean","Single view","VaDER",50,0,50,0
+"S1_clean","RankWalk","VaDER",50,0,50,0
+"S1_clean","VaDER","TS2Vec",50,26,24,0
+"S1_clean","TAPIO PC1","TS2Vec",50,17,33,0
+"S1_clean","TAPIO weighted","TS2Vec",50,10,40,0
+"S1_clean","DTW","TS2Vec",50,2,48,0
+"S1_clean","kml3d","TS2Vec",50,1,49,0
+"S1_clean","fPCA","TS2Vec",50,0,50,0
+"S1_clean","Single view","TS2Vec",50,0,50,0
+"S1_clean","RankWalk","TS2Vec",50,0,50,0
+"S1_clean","VaDER","TAPIO PC1",50,37,13,0
+"S1_clean","TS2Vec","TAPIO PC1",50,33,17,0
+"S1_clean","TAPIO weighted","TAPIO PC1",50,4,46,0
+"S1_clean","DTW","TAPIO PC1",50,0,50,0
+"S1_clean","kml3d","TAPIO PC1",50,0,50,0
+"S1_clean","fPCA","TAPIO PC1",50,0,50,0
+"S1_clean","Single view","TAPIO PC1",50,0,50,0
+"S1_clean","RankWalk","TAPIO PC1",50,0,50,0
+"S1_clean","VaDER","TAPIO weighted",50,48,2,0
+"S1_clean","TS2Vec","TAPIO weighted",50,40,10,0
+"S1_clean","TAPIO PC1","TAPIO weighted",50,46,4,0
+"S1_clean","DTW","TAPIO weighted",50,11,39,0
+"S1_clean","kml3d","TAPIO weighted",50,7,43,0
+"S1_clean","fPCA","TAPIO weighted",50,3,47,0
+"S1_clean","Single view","TAPIO weighted",50,2,48,0
+"S1_clean","RankWalk","TAPIO weighted",50,0,50,0
+"S1_clean","VaDER","DTW",50,50,0,0
+"S1_clean","TS2Vec","DTW",50,48,2,0
+"S1_clean","TAPIO PC1","DTW",50,50,0,0
+"S1_clean","TAPIO weighted","DTW",50,39,11,0
+"S1_clean","kml3d","DTW",50,21,29,0
+"S1_clean","fPCA","DTW",50,15,35,0
+"S1_clean","Single view","DTW",50,10,39,1
+"S1_clean","RankWalk","DTW",50,0,50,0
+"S1_clean","VaDER","kml3d",50,50,0,0
+"S1_clean","TS2Vec","kml3d",50,49,1,0
+"S1_clean","TAPIO PC1","kml3d",50,50,0,0
+"S1_clean","TAPIO weighted","kml3d",50,43,7,0
+"S1_clean","DTW","kml3d",50,29,21,0
+"S1_clean","fPCA","kml3d",50,14,36,0
+"S1_clean","Single view","kml3d",50,6,43,1
+"S1_clean","RankWalk","kml3d",50,0,50,0
+"S1_clean","VaDER","fPCA",50,50,0,0
+"S1_clean","TS2Vec","fPCA",50,50,0,0
+"S1_clean","TAPIO PC1","fPCA",50,50,0,0
+"S1_clean","TAPIO weighted","fPCA",50,47,3,0
+"S1_clean","DTW","fPCA",50,35,15,0
+"S1_clean","kml3d","fPCA",50,36,14,0
+"S1_clean","Single view","fPCA",50,18,31,1
+"S1_clean","RankWalk","fPCA",50,0,50,0
+"S1_clean","VaDER","Single view",50,50,0,0
+"S1_clean","TS2Vec","Single view",50,50,0,0
+"S1_clean","TAPIO PC1","Single view",50,50,0,0
+"S1_clean","TAPIO weighted","Single view",50,48,2,0
+"S1_clean","DTW","Single view",50,39,10,1
+"S1_clean","kml3d","Single view",50,43,6,1
+"S1_clean","fPCA","Single view",50,31,18,1
+"S1_clean","RankWalk","Single view",50,0,48,2
+"S1_clean","VaDER","RankWalk",50,50,0,0
+"S1_clean","TS2Vec","RankWalk",50,50,0,0
+"S1_clean","TAPIO PC1","RankWalk",50,50,0,0
+"S1_clean","TAPIO weighted","RankWalk",50,50,0,0
+"S1_clean","DTW","RankWalk",50,50,0,0
+"S1_clean","kml3d","RankWalk",50,50,0,0
+"S1_clean","fPCA","RankWalk",50,50,0,0
+"S1_clean","Single view","RankWalk",50,48,0,2
+"S1_noisy","VaDER","fPCA",50,30,19,1
+"S1_noisy","TS2Vec","fPCA",50,28,22,0
+"S1_noisy","DTW","fPCA",50,20,25,5
+"S1_noisy","TAPIO PC1","fPCA",50,19,30,1
+"S1_noisy","kml3d","fPCA",50,6,35,9
+"S1_noisy","TAPIO weighted","fPCA",50,5,38,7
+"S1_noisy","Single view","fPCA",50,3,36,11
+"S1_noisy","RankWalk","fPCA",50,0,41,9
+"S1_noisy","fPCA","VaDER",50,19,30,1
+"S1_noisy","TS2Vec","VaDER",50,21,29,0
+"S1_noisy","DTW","VaDER",50,14,35,1
+"S1_noisy","TAPIO PC1","VaDER",50,4,46,0
+"S1_noisy","kml3d","VaDER",50,0,49,1
+"S1_noisy","TAPIO weighted","VaDER",50,0,49,1
+"S1_noisy","Single view","VaDER",50,0,49,1
+"S1_noisy","RankWalk","VaDER",50,0,49,1
+"S1_noisy","fPCA","TS2Vec",50,22,28,0
+"S1_noisy","VaDER","TS2Vec",50,29,21,0
+"S1_noisy","DTW","TS2Vec",50,19,29,2
+"S1_noisy","TAPIO PC1","TS2Vec",50,11,37,2
+"S1_noisy","kml3d","TS2Vec",50,3,47,0
+"S1_noisy","TAPIO weighted","TS2Vec",50,2,47,1
+"S1_noisy","Single view","TS2Vec",50,1,49,0
+"S1_noisy","RankWalk","TS2Vec",50,0,50,0
+"S1_noisy","fPCA","DTW",50,25,20,5
+"S1_noisy","VaDER","DTW",50,35,14,1
+"S1_noisy","TS2Vec","DTW",50,29,19,2
+"S1_noisy","TAPIO PC1","DTW",50,17,33,0
+"S1_noisy","kml3d","DTW",50,4,42,4
+"S1_noisy","TAPIO weighted","DTW",50,4,44,2
+"S1_noisy","Single view","DTW",50,3,44,3
+"S1_noisy","RankWalk","DTW",50,0,48,2
+"S1_noisy","fPCA","TAPIO PC1",50,30,19,1
+"S1_noisy","VaDER","TAPIO PC1",50,46,4,0
+"S1_noisy","TS2Vec","TAPIO PC1",50,37,11,2
+"S1_noisy","DTW","TAPIO PC1",50,33,17,0
+"S1_noisy","kml3d","TAPIO PC1",50,10,38,2
+"S1_noisy","TAPIO weighted","TAPIO PC1",50,3,43,4
+"S1_noisy","Single view","TAPIO PC1",50,2,46,2
+"S1_noisy","RankWalk","TAPIO PC1",50,0,47,3
+"S1_noisy","fPCA","kml3d",50,35,6,9
+"S1_noisy","VaDER","kml3d",50,49,0,1
+"S1_noisy","TS2Vec","kml3d",50,47,3,0
+"S1_noisy","DTW","kml3d",50,42,4,4
+"S1_noisy","TAPIO PC1","kml3d",50,38,10,2
+"S1_noisy","TAPIO weighted","kml3d",50,10,33,7
+"S1_noisy","Single view","kml3d",50,5,31,14
+"S1_noisy","RankWalk","kml3d",50,1,38,11
+"S1_noisy","fPCA","TAPIO weighted",50,38,5,7
+"S1_noisy","VaDER","TAPIO weighted",50,49,0,1
+"S1_noisy","TS2Vec","TAPIO weighted",50,47,2,1
+"S1_noisy","DTW","TAPIO weighted",50,44,4,2
+"S1_noisy","TAPIO PC1","TAPIO weighted",50,43,3,4
+"S1_noisy","kml3d","TAPIO weighted",50,33,10,7
+"S1_noisy","Single view","TAPIO weighted",50,17,22,11
+"S1_noisy","RankWalk","TAPIO weighted",50,2,32,16
+"S1_noisy","fPCA","Single view",50,36,3,11
+"S1_noisy","VaDER","Single view",50,49,0,1
+"S1_noisy","TS2Vec","Single view",50,49,1,0
+"S1_noisy","DTW","Single view",50,44,3,3
+"S1_noisy","TAPIO PC1","Single view",50,46,2,2
+"S1_noisy","kml3d","Single view",50,31,5,14
+"S1_noisy","TAPIO weighted","Single view",50,22,17,11
+"S1_noisy","RankWalk","Single view",50,0,31,19
+"S1_noisy","fPCA","RankWalk",50,41,0,9
+"S1_noisy","VaDER","RankWalk",50,49,0,1
+"S1_noisy","TS2Vec","RankWalk",50,50,0,0
+"S1_noisy","DTW","RankWalk",50,48,0,2
+"S1_noisy","TAPIO PC1","RankWalk",50,47,0,3
+"S1_noisy","kml3d","RankWalk",50,38,1,11
+"S1_noisy","TAPIO weighted","RankWalk",50,32,2,16
+"S1_noisy","Single view","RankWalk",50,31,0,19
+"S2_regular","VaDER","fPCA",49,25,24,0
+"S2_regular","kml3d","fPCA",50,16,34,0
+"S2_regular","TAPIO PC1","fPCA",50,10,40,0
+"S2_regular","TAPIO weighted","fPCA",50,10,40,0
+"S2_regular","DTW","fPCA",50,0,50,0
+"S2_regular","RankWalk","fPCA",50,0,50,0
+"S2_regular","Single view","fPCA",50,0,50,0
+"S2_regular","TS2Vec","fPCA",50,0,50,0
+"S2_regular","fPCA","VaDER",49,24,25,0
+"S2_regular","kml3d","VaDER",49,24,25,0
+"S2_regular","TAPIO PC1","VaDER",49,17,32,0
+"S2_regular","TAPIO weighted","VaDER",49,13,36,0
+"S2_regular","DTW","VaDER",49,1,48,0
+"S2_regular","RankWalk","VaDER",49,0,49,0
+"S2_regular","Single view","VaDER",49,0,49,0
+"S2_regular","TS2Vec","VaDER",49,0,49,0
+"S2_regular","fPCA","kml3d",50,34,16,0
+"S2_regular","VaDER","kml3d",49,25,24,0
+"S2_regular","TAPIO PC1","kml3d",50,12,38,0
+"S2_regular","TAPIO weighted","kml3d",50,11,39,0
+"S2_regular","DTW","kml3d",50,0,50,0
+"S2_regular","RankWalk","kml3d",50,0,50,0
+"S2_regular","Single view","kml3d",50,0,50,0
+"S2_regular","TS2Vec","kml3d",50,0,50,0
+"S2_regular","fPCA","TAPIO PC1",50,40,10,0
+"S2_regular","VaDER","TAPIO PC1",49,32,17,0
+"S2_regular","kml3d","TAPIO PC1",50,38,12,0
+"S2_regular","TAPIO weighted","TAPIO PC1",50,5,13,32
+"S2_regular","DTW","TAPIO PC1",50,2,48,0
+"S2_regular","RankWalk","TAPIO PC1",50,0,50,0
+"S2_regular","Single view","TAPIO PC1",50,0,50,0
+"S2_regular","TS2Vec","TAPIO PC1",50,0,50,0
+"S2_regular","fPCA","TAPIO weighted",50,40,10,0
+"S2_regular","VaDER","TAPIO weighted",49,36,13,0
+"S2_regular","kml3d","TAPIO weighted",50,39,11,0
+"S2_regular","TAPIO PC1","TAPIO weighted",50,13,5,32
+"S2_regular","DTW","TAPIO weighted",50,2,48,0
+"S2_regular","RankWalk","TAPIO weighted",50,0,50,0
+"S2_regular","Single view","TAPIO weighted",50,0,50,0
+"S2_regular","TS2Vec","TAPIO weighted",50,0,50,0
+"S2_regular","fPCA","DTW",50,50,0,0
+"S2_regular","VaDER","DTW",49,48,1,0
+"S2_regular","kml3d","DTW",50,50,0,0
+"S2_regular","TAPIO PC1","DTW",50,48,2,0
+"S2_regular","TAPIO weighted","DTW",50,48,2,0
+"S2_regular","RankWalk","DTW",50,6,44,0
+"S2_regular","Single view","DTW",50,9,41,0
+"S2_regular","TS2Vec","DTW",50,2,48,0
+"S2_regular","fPCA","RankWalk",50,50,0,0
+"S2_regular","VaDER","RankWalk",49,49,0,0
+"S2_regular","kml3d","RankWalk",50,50,0,0
+"S2_regular","TAPIO PC1","RankWalk",50,50,0,0
+"S2_regular","TAPIO weighted","RankWalk",50,50,0,0
+"S2_regular","DTW","RankWalk",50,44,6,0
+"S2_regular","Single view","RankWalk",50,26,23,1
+"S2_regular","TS2Vec","RankWalk",50,7,40,3
+"S2_regular","fPCA","Single view",50,50,0,0
+"S2_regular","VaDER","Single view",49,49,0,0
+"S2_regular","kml3d","Single view",50,50,0,0
+"S2_regular","TAPIO PC1","Single view",50,50,0,0
+"S2_regular","TAPIO weighted","Single view",50,50,0,0
+"S2_regular","DTW","Single view",50,41,9,0
+"S2_regular","RankWalk","Single view",50,23,26,1
+"S2_regular","TS2Vec","Single view",50,7,33,10
+"S2_regular","fPCA","TS2Vec",50,50,0,0
+"S2_regular","VaDER","TS2Vec",49,49,0,0
+"S2_regular","kml3d","TS2Vec",50,50,0,0
+"S2_regular","TAPIO PC1","TS2Vec",50,50,0,0
+"S2_regular","TAPIO weighted","TS2Vec",50,50,0,0
+"S2_regular","DTW","TS2Vec",50,48,2,0
+"S2_regular","RankWalk","TS2Vec",50,40,7,3
+"S2_regular","Single view","TS2Vec",50,33,7,10

@@ -1,8 +1,12 @@
-# RankWalk and Multi-View RankWalk
+# RankWalk
 
-**[Read the paper (PDF)](paper/RankWalk.pdf)** · **[Download the LaTeX ZIP](https://github.com/pievos101/RankWalk/raw/refs/heads/codex-results/paper/RankWalk-LaTeX.zip)** · [Source](paper/latex/RankWalk.tex) · [Paired results and reproduction](evaluation/multiview/README.md)
+**[Read the paper (PDF)](paper/RankWalk.pdf)** · **[Download the LaTeX ZIP](https://github.com/pievos101/RankWalk/raw/refs/heads/codex-results/paper/RankWalk-LaTeX.zip)** · [Source](paper/latex/RankWalk.tex) · [Results and reproduction](evaluation/comparison/README.md)
 
-This `codex-results` branch adds Multi-View RankWalk to *Contrastive Representation Learning of Longitudinal Disease Trajectories on Temporal Graphs*. Section 3 describes the extension. Tables 2 and 3 compare matched fits of the two methods. The original paper figures and benchmark table are retained separately.
+The paper *Contrastive Representation Learning of Longitudinal Disease Trajectories on Temporal Graphs* calls the two-graph default **RankWalk** (`method="multiview"`). **Single view** (`method="original"`) uses the original marker-level graph. Figure 1 illustrates the two neighborhoods and the joint clustering step.
+
+- [Table 1 data](evaluation/comparison/results/simulation_summary.csv) cover the three regular simulation settings. [Paired counts](evaluation/comparison/results/paired_wins.csv) include wins, losses and ties.
+- [Table 2 data](evaluation/comparison/results/clinical_summary.csv) cover all nine marker-based approaches and a visit-time control on PBC2, AIDS, HEART and PAQUID.
+- [Paired analyses](evaluation/multiview/README.md) include irregular visits and the shared-curve simulation.
 
 ## Choose a method
 
@@ -21,13 +25,13 @@ clusters = KMeans(n_clusters=3, n_init=100, random_state=42).fit_predict(feature
 assignments = features.index.to_frame(index=False).assign(cluster=clusters)
 ```
 
-Multi-View fits one graph using marker levels and a second using within-subject deviations for neighbor selection. The two encoders use the same original node features and separate Jaccard walks. The subject embeddings are concatenated and standardized. With default mean pooling, the output has 96 columns, or 48 with `method="original"`. The first 48 columns already give the original representation under matched settings, so a separate fit is optional. The existing single-graph `train_gnn` API and original reproduction scripts remain available.
+RankWalk fits one graph using marker levels and a second using within-subject deviations for neighbor selection. The two encoders use the same original node features and separate Jaccard walks. The subject embeddings are concatenated and standardized. With default mean pooling, the output has 96 columns, or 48 with `method="original"`. The first 48 columns already give the original representation under matched settings, so a separate fit is optional. The existing single-graph `train_gnn` API and original reproduction scripts remain available.
 
-Both methods use complete histories. In 300 paired simulations, Multi-View improved mean ARI in all six settings. The difference was small and uncertain for regular Simulation 2. In the four cohort-specific comparisons, concordance increased on AIDS and decreased on PBC2, HEART and PAQUID. These are retrospective associations. See [simulation scores](evaluation/multiview/results/simulation_summary.csv) and [clinical scores](evaluation/multiview/results/clinical_summary.csv). The manuscript uses R k-means and cohort-specific settings documented in the [reproduction guide](evaluation/multiview/README.md).
+Both methods use complete histories. In 300 paired datasets, RankWalk improved mean ARI over Single view in all six settings. TS2Vec led the regular regime-switching comparison (0.961 versus 0.918). Among marker-based approaches, RankWalk had the highest mean C-index on AIDS, Single view on PBC2 and HEART, and weighted TAPIO on PAQUID. Visit timing alone scored higher on AIDS and HEART. These are retrospective associations with follow-up. The [reproduction guide](evaluation/comparison/README.md) details the individual fits and limitations.
 
 ## Original evaluation archive
 
-The following report and tables describe the 9 November 2026 evaluation of the original implementation at `58a87af`. The expanded benchmark predates Multi-View. See [README_IMPLEMENTATION.md](README_IMPLEMENTATION.md) for lower-level APIs and installation details.
+The following report and tables describe the 9 November 2026 evaluation of the original implementation at `58a87af`. In this historical section and the archived files below, **RankWalk** refers to the original method called **Single view** in the current paper. The historical benchmark also includes additional cohorts and different graph settings. See [README_IMPLEMENTATION.md](README_IMPLEMENTATION.md) for lower-level APIs and installation details.
 
 ## Downloads and report
 
@@ -66,7 +70,7 @@ Mean **ARI ± sample SD**. Each cell uses 50 generated datasets, except VaDER Si
 | TAPIO weighted | 0.811 ± 0.082 | 0.938 ± 0.092 | 0.681 ± 0.033 |
 | TS2Vec (observed markers) | 0.573 ± 0.177 | 0.642 ± 0.227 | 0.961 ± 0.053 |
 | TS2Vec (source serialization) | 0.770 ± 0.077 | 0.684 ± 0.213 | Excluded: latent-state source input |
-| VaDER (posterior + k-means) | 0.520 ± 0.156 | 0.563 ± 0.215 | 0.660 ± 0.035 |
+| VaDER (native mixture) | 0.520 ± 0.156 | 0.563 ± 0.215 | 0.660 ± 0.035 |
 
 
 TS2Vec source serialization is a separate sensitivity, not another independent architecture. Simulation 2 source-input leakage diagnostics are excluded from this valid observed-marker comparison. Clean and noisy Simulation 1 use different base-noise settings, so a higher noisy-setting score does not imply that adding noise improves clustering.

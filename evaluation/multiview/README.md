@@ -1,15 +1,16 @@
-# Reproduce the Multi-View RankWalk comparison
+# Reproduce the paired RankWalk comparison
 
 [Manuscript](../../paper/RankWalk.pdf) · [LaTeX ZIP](../../paper/RankWalk-LaTeX.zip) · [Original evaluation and baseline scripts](../2026-11-09/README.md)
 
-The extension uses the archived [inputs](../2026-11-09/benchmark_inputs.zip) at commit `6cc642a`. The original figures and historical clinical table in the manuscript are preserved. The two added tables use paired refits, including a corrected PAQUID endpoint. All commands below run from the repository root on `codex-results`.
+The manuscript calls `multiview` **RankWalk** and `original` **Single view**. Both use the archived [inputs](../2026-11-09/benchmark_inputs.zip), including the corrected PAQUID endpoint. See the [full benchmark](../comparison/README.md) for all comparators and the ggplot2 figures. Run commands from the repository root on `codex-results`.
 
 ## Regenerate the new tables without fitting models
 
-The [results](results) include synthetic labels and aggregate clinical scores per fit. No individual clinical assignments are released. With NumPy, pandas and scikit-learn installed, run the following to recompute all 600 simulation ARIs, paired differences, clinical means and LaTeX rows. The manuscript builds with TeX Live, BibTeX and latexmk.
+The [results](results) include synthetic labels and aggregate clinical scores per fit. No individual clinical assignments are released. With NumPy, pandas and scikit-learn installed, run the following to recompute all 600 simulation ARIs, paired differences, clinical means and the full comparison tables. The manuscript builds with TeX Live, BibTeX and latexmk.
 
 ```sh
-python evaluation/multiview/summarize.py --results evaluation/multiview/results --latex paper/latex
+python evaluation/multiview/summarize.py --results evaluation/multiview/results
+python evaluation/comparison/compare.py
 make -C paper
 ```
 
@@ -29,7 +30,7 @@ python evaluation/multiview/run.py --out build/refits
 python evaluation/multiview/summarize.py --runs build/refits --results build/results --latex build/rows
 ```
 
-Each completed pair is checkpointed. Use a fresh directory when changing the numerical backend or settings. Only the two generated row files belong in the manuscript. Review the interpretation and interval in the text before replacing them with results from a new experiment.
+Each completed pair is checkpointed. Use a fresh directory when changing the numerical backend or settings. The optional `--latex` flag writes paired-only rows for inspection. The manuscript tables come from `evaluation/comparison/compare.py`, which reads `evaluation/multiview/results`. Review new scores before replacing the released CSVs and regenerating the figures.
 
 ### Numerical replay of the published fits
 

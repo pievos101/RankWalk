@@ -1,4 +1,4 @@
-"""Regenerate both LaTeX tables from released data or from run.py outputs."""
+"""Summarize paired fits from the released labels or run.py outputs."""
 import argparse
 from pathlib import Path
 
@@ -77,16 +77,17 @@ def summarize(labels, clinical, results, latex):
          "simulation_summary.csv")
     save(stats, "dataset method repeats n k mean_C sd_C mean_chisq sd_chisq",
          "clinical_summary.csv")
-    for filename, rows in [("simulation_rows", sim_rows), ("clinical_rows", clinical_rows)]:
-        (latex / f"{filename}.tex").write_text("\n".join(rows) + "\n")
+    if latex is not None:
+        latex.mkdir(parents=True, exist_ok=True)
+        for filename, rows in [("paired_simulation", sim_rows), ("paired_clinical", clinical_rows)]:
+            (latex / f"{filename}_rows.tex").write_text("\n".join(rows) + "\n")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runs", type=Path, help="directory with all 390 run.py outputs")
     parser.add_argument("--results", type=Path, required=True)
-    parser.add_argument("--latex", type=Path, required=True)
+    parser.add_argument("--latex", type=Path, help="optional directory for paired-only rows")
     args = parser.parse_args()
     args.results.mkdir(parents=True, exist_ok=True)
-    args.latex.mkdir(parents=True, exist_ok=True)
     summarize(*load_data(args.results, args.runs), args.results, args.latex)
