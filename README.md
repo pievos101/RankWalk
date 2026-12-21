@@ -2,7 +2,7 @@
 
 **[Read the paper (PDF)](paper/RankWalk.pdf)** · **[Download the LaTeX ZIP](https://github.com/pievos101/RankWalk/raw/refs/heads/new-results/paper/RankWalk-LaTeX.zip)** · [Source](paper/latex/RankWalk.tex) · [Supplement](paper/latex/Supplement.tex) · [Results and reproduction](evaluation/comparison/README.md)
 
-The paper *Contrastive Representation Learning of Longitudinal Disease Trajectories on Temporal Graphs* calls the two-graph default **RankWalk<sub>MV</sub>** (`method="multiview"`). **RankWalk<sub>SV</sub>** (`method="original"`) uses the original marker-level graph. Figure 1 illustrates the two neighborhoods and the clustering step for each variant. The supplement contains the data-generating equations, parameters and sampling schedules for both simulation studies.
+The paper *RankWalk: Graph Contrastive Learning for Clustering Longitudinal Disease Trajectories* calls the two-graph default **RankWalk<sub>MV</sub>** (`method="multiview"`). **RankWalk<sub>SV</sub>** (`method="original"`) uses the original marker-level graph. Figure 1 illustrates the two neighborhoods and the clustering step for each variant. The supplement contains the data-generating equations, parameters and sampling schedules for both simulation studies.
 
 - [Table 1 data](evaluation/comparison/results/simulation_summary.csv) cover the three regular simulation settings. [Paired counts](evaluation/comparison/results/paired_wins.csv) include wins, losses and ties.
 - [Table 2 data](evaluation/comparison/results/clinical_summary.csv) cover all seven marker-based approaches and a visit-time control on PBC2, AIDS, HEART and PAQUID.
