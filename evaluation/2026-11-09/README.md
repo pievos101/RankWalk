@@ -62,4 +62,4 @@ The source reporter and historical queue scripts remain available for audit; the
 
 The primary native PAQUID code has a time-zero endpoint defect. The extension uses `agedem` and mean pooling; the saved-representation endpoint correction is a third, separately labeled analysis. Source clinical settings and common extension settings differ, especially for HEART and PAQUID. Full-follow-up C-indices are descriptive association statistics, not future prediction or AUROC. Clinical SDs measure stochastic fit variation on the same patients, not patient-sampling uncertainty.
 
-The provenance audit records the instructions and numerical failures of the original experiment. The archive is maintained on `codex-results`.
+The provenance audit records the instructions and numerical failures of the original experiment. The archive is maintained on `new-results`.

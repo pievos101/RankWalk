@@ -2,7 +2,7 @@
 
 [Manuscript](../../paper/RankWalk.pdf) · [LaTeX ZIP](../../paper/RankWalk-LaTeX.zip) · [Original evaluation and baseline scripts](../2026-11-09/README.md)
 
-The manuscript calls `multiview` **RankWalk<sub>MV</sub>** and `original` **RankWalk<sub>SV</sub>**. Both use the archived [inputs](../2026-11-09/benchmark_inputs.zip), including the corrected PAQUID endpoint. See the [full benchmark](../comparison/README.md) for all comparators and the ggplot2 figures. Run commands from the repository root on `codex-results`.
+The manuscript calls `multiview` **RankWalk<sub>MV</sub>** and `original` **RankWalk<sub>SV</sub>**. Both use the archived [inputs](../2026-11-09/benchmark_inputs.zip), including the corrected PAQUID endpoint. See the [full benchmark](../comparison/README.md) for all comparators and the ggplot2 figures. Run commands from the repository root on `new-results`.
 
 ## Regenerate the new tables without fitting models
 

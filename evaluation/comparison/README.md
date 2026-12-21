@@ -2,7 +2,7 @@
 
 [Paper](../../paper/RankWalk.pdf) · [LaTeX ZIP](../../paper/RankWalk-LaTeX.zip) · [Simulation table](results/simulation_summary.csv) · [Clinical table](results/clinical_summary.csv) · [Paired counts](results/paired_wins.csv)
 
-Run the commands below from the repository root on `codex-results`. The paper calls the two-graph default **RankWalk<sub>MV</sub>** and the original graph **RankWalk<sub>SV</sub>**. In the earlier evaluation archive the name RankWalk means RankWalk<sub>SV</sub>. The consolidated CSVs use `RankWalk_MV` and `RankWalk_SV`.
+Run the commands below from the repository root on `new-results`. The paper calls the two-graph default **RankWalk<sub>MV</sub>** and the original graph **RankWalk<sub>SV</sub>**. In the earlier evaluation archive the name RankWalk means RankWalk<sub>SV</sub>. The consolidated CSVs use `RankWalk_MV` and `RankWalk_SV`.
 
 ## Rebuild from released scores
 
