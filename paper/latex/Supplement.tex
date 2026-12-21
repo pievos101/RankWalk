@@ -1,0 +1,334 @@
+\section*{Supplementary Material}
+\section{Details on Simulated Longitudinal Data}
+
+\subsection{Simulation 1. Multivariate longitudinal trajectories}
+\label{sec:sim1_appendix}
+For the first simulation scenario we followed the strategy described in \cite{zhou2023clustermld}. A multivariate longitudinal model of the form
+
+\begin{equation}
+Y_{ij}^{(h)} = f_i^{(h)}(t_{ij}) + r_i(t_{ij}) + \sigma_{ih} + \varepsilon_{ijh},
+\label{eq:sim1data}
+\end{equation}
+
+\noindent was used, where $Y_{ij}^{(h)}$ denotes the $h$-th outcome for subject $i$ at measurement occasion $j$, and $f_i^{(h)}(\cdot)$ represents the $h$-th fixed component or mean trajectory for subject $i$. We specified $H = 5$ outcomes and four underlying clusters. The cluster-specific mean trajectories
+$f^{(h)}(\cdot)$, $h = 1,\ldots,5$, are summarized in Table~\ref{tab:mean_trajectories} and visualized in Figure \ref{fig:sim1}. The random temporal component in Equation~\eqref{eq:sim1data} is quadratic,
+\begin{equation}
+r_i(t_{ij}) = b_{ij0} + b_{ij1}t_{ij} + b_{ij2}t_{ij}^2.
+\end{equation}
+The three coefficients are jointly normally distributed with mean zero, standard deviations $(2,0.3,0.06)$ and pairwise correlations $(0.4,-0.3,-0.2)$ in the order $(01,02,12)$. In the primary generator, the coefficients are drawn anew at each visit and shared across outcomes. We additionally consider a shared curve design in which one coefficient vector is drawn per subject and retained across visits.
+
+\noindent The random effects $\sigma_{ih}$,
+$h = 1,\ldots,5$, captured correlations among the outcomes and were generated from the multivariate
+normal distribution
+
+\begin{equation}
+\begin{gathered}
+(\sigma_{i1},\dots,\sigma_{i5})^\top \sim \text{MVN}(0,\Sigma),\\
+\Sigma = \sigma
+\begin{pmatrix}
+1 & 0.5 & 0.3 & -0.1 & 0 \\
+0.5 & 1 & 0.2 & 0.1 & 0 \\
+0.3 & 0.2 & 1 & 0.1 & 0 \\
+-0.1 & 0.1 & 0.1 & 1 & 0 \\
+0 & 0 & 0 & 0 & 1
+\end{pmatrix}
+\sigma,
+\end{gathered}
+\end{equation}
+
+with $\sigma = \operatorname{diag}(\sigma_{1},\sigma_{2},\sigma_{3},\sigma_{4},\sigma_{5})$. The fifth outcome has the same mean trajectory in all four groups. In the clean setting, all five standard deviations equal 5. In the noisy setting, four equal 3 and the remaining one, selected at random, is drawn uniformly from the integers 3 to 20. Thus, the two settings also differ in the background variation. Measurement errors are independent normal variables with mean zero and standard deviation 3.
+
+Regular measurements occur at times $1,\ldots,10$. In the irregular design, $n_i$ is drawn uniformly from $\{4,\ldots,12\}$. The first visit is fixed at zero and the remaining times are the order statistics of $n_i-1$ independent uniform draws on $(0.5,11)$.
+
+\begin{table}[ht]
+\centering
+\caption{Simulation~1. Mean trajectories by group and outcome. We use $a=-10+6t-0.4t^2$ and $b=-2t+0.1t^2$.}
+\label{tab:mean_trajectories}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccccc@{}}
+\toprule
+$h$ & Group 1 & Group 2 & Group 3 & Group 4 \\
+\midrule
+1 & $8t-0.6t^2$ & $20-6t+0.3t^2$ & $0$ & $20$ \\
+2 & $t$ & $-t$ & $-7t+0.5t^2$ & $-20+t$ \\
+3 & $a$ & $a$ & $0.2t$ & $0.2t$ \\
+4 & $t-1$ & $t-1$ & $t-1$ & $10+2t-0.2t^2$ \\
+5 & $b$ & $b$ & $b$ & $b$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{Figures/S1_clean_means.pdf}
+\caption{Simulation~1. Individual trajectories for five subjects per group (gray) and empirical means for all 50 subjects per group (color) in the first regular clean dataset. Panels correspond to the five outcomes.}
+\label{fig:sim1}
+\Description{Groups differ most in the first two outcomes, while the mean trajectories overlap for the fifth outcome.}
+\end{figure}
+
+\subsection{Simulation 2. Nonlinear regime-switching dynamics}
+\label{sec:sim2_appendix}
+
+We considered $K=4$ underlying clusters and $H=5$ longitudinal outcomes. For each
+subject $i$, observations were generated according to
+
+\begin{equation}
+Y_{ij}^{(h)}
+=
+\mu_{ij}^{(h)}
++
+\varepsilon_{ij}^{(h)},
+\qquad
+h=1,\ldots,H,
+\end{equation}
+
+where $\varepsilon_{ij}^{(h)}$ denotes measurement noise,
+
+\begin{equation}
+\varepsilon_{ij}^{(h)}
+\sim
+\mathcal{N}(0,\eta^2),
+\end{equation}
+
+with $\eta=0.8$ in the default simulation setting.
+
+The latent mean process was defined as
+
+\begin{equation}
+\boldsymbol{\mu}_{ij}
+=
+\boldsymbol{\alpha}_{k_i,z_{ij}}
++
+\boldsymbol{g}
+(\mathbf{Y}_{i,j-1})
++
+\boldsymbol{\delta}_{ij},
+\end{equation}
+
+where $k_i\in\{1,\ldots,K\}$ denotes the cluster membership of subject $i$,
+$z_{ij}\in\{1,2,3\}$ denotes the latent dynamic regime at measurement occasion
+$j$, $\boldsymbol{\alpha}_{k_i,z_{ij}}$ is a cluster- and regime-specific
+effect, $\boldsymbol{g}(\cdot)$ represents a nonlinear autoregressive component,
+and $\boldsymbol{\delta}_{ij}$ captures transient shock effects.
+
+% ----------------------------------------------------------
+
+\paragraph{Latent regime process.}
+
+The latent state process $\{z_{ij}\}$ was generated according to a
+cluster-specific first-order Markov chain:
+
+\begin{equation}
+P(z_{ij}=b|z_{i,j-1}=a,k_i=k)
+=
+\Pi^{(k)}_{ab},
+\end{equation}
+
+where $\Pi^{(k)}$ denotes the transition matrix associated with cluster $k$.
+
+
+
+% ----------------------------------------------------------
+
+\paragraph{Cluster- and regime-specific effects.}
+
+The baseline state effects were generated as
+
+\begin{equation}
+\boldsymbol{\alpha}_{k,z}
+\sim
+\mathcal{N}
+(
+\mathbf{m}_{k,z},
+1.2^2 I_H
+),
+\end{equation}
+
+where the cluster-dependent means were defined as
+
+\begin{equation}
+\mathbf{m}_{1,z}=-5,
+\qquad
+\mathbf{m}_{2,z}=-1,
+\qquad
+\mathbf{m}_{3,z}=3,
+\end{equation}
+
+for all regimes $z$, while the fourth cluster contained regime-dependent
+behavior:
+
+\begin{equation}
+\mathbf{m}_{4,z}
+\in
+\{-6,0,6\},
+\end{equation}
+
+
+for regimes $z=1,2,3$, respectively.
+
+This construction induces cluster separation through both average response level
+and temporal regime behavior.
+
+% ----------------------------------------------------------
+
+\paragraph{Nonlinear temporal dynamics.}
+We initialize the regime at one and draw the initial marker values independently from $\mathcal N(0,0.5^2)$. A regime transition precedes each measurement. Let $u_l$ denote the previous value of outcome $l$ truncated to $[-8,8]$ and $a=\max(1,h-1)$. The nonlinear component is given by
+\begin{equation}
+g_h=\sin(u_a)+0.10\frac{u_a^2}{1+|u_a|}
+-0.10\tanh\left(\sum_{l=1}^H u_l\right).
+\end{equation}
+We truncate the nonlinear component to $[-4,4]$ and the resulting noisy observations to $[-10,10]$. All five outcomes are observed at each visit.
+
+\paragraph{Transient shock effects.}
+
+To simulate abrupt temporal perturbations, each subject was assigned a random
+number of shock events:
+
+\begin{equation}
+N_i^{\mathrm{shock}}
+\sim
+\mathrm{Poisson}(0.3).
+\end{equation}
+
+Shock times were sampled uniformly from the observation interval:
+
+\begin{equation}
+\tau_{ir}
+\sim
+\mathrm{Unif}(2,T_{\max}).
+\end{equation}
+
+For each shock occurring before time $t_{ij}$, the corresponding contribution
+was
+
+\begin{equation}
+\boldsymbol{\delta}_{ij}
+=
+\sum_{\tau_{ir}\leq t_{ij}}
+0.5
+\boldsymbol{\alpha}_{k_i,z_{ij}}
+\exp(-(t_{ij}-\tau_{ir})).
+\end{equation}
+
+Thus, shocks produced temporary deviations whose influence decayed
+exponentially over time.
+
+% ----------------------------------------------------------
+
+\paragraph{Irregular observation times.}
+
+To mimic sparse longitudinal sampling, the number of measurements per subject
+was generated as
+
+\[
+n_i\sim\mathrm{DiscreteUniform}(8,16).
+\]
+
+For irregular observation designs, measurement times were sampled from
+exponential inter-arrival distributions:
+
+\begin{equation}
+t_{ij}
+=
+\sum_{l=1}^{j}
+u_{il},
+\qquad
+u_{il}\sim\mathrm{Exp}(0.45),
+\end{equation}
+
+with observations restricted to the interval $(0,T_{\max})$, where
+$T_{\max}=10$. If fewer than five observations were obtained, we assigned eight equally spaced visits from zero to ten. Regular measurements occurred at times $1,\ldots,10$. Figure~\ref{fig:sim2} shows representative trajectories.
+
+The four transition matrices describe different temporal stability patterns.
+
+\begin{equation}
+\Pi^{(1)}
+=
+\begin{pmatrix}
+0.93&0.05&0.02\\
+0.05&0.90&0.05\\
+0.02&0.05&0.93
+\end{pmatrix},
+\end{equation}
+
+representing a stable regime process,
+
+\begin{equation}
+\Pi^{(2)}
+=
+\begin{pmatrix}
+0.82&0.15&0.03\\
+0.10&0.80&0.10\\
+0.03&0.15&0.82
+\end{pmatrix},
+\end{equation}
+
+representing a progressive transition pattern,
+
+\begin{equation}
+\Pi^{(3)}
+=
+\begin{pmatrix}
+0.75&0.15&0.10\\
+0.15&0.70&0.15\\
+0.10&0.15&0.75
+\end{pmatrix},
+\end{equation}
+
+
+representing an unstable but non-chaotic process, and
+
+\begin{equation}
+\Pi^{(4)}
+=
+\begin{pmatrix}
+0.75&0.20&0.05\\
+0.20&0.60&0.20\\
+0.05&0.20&0.75
+\end{pmatrix},
+\end{equation}
+
+representing a relapsing-remitting dynamic pattern.
+
+
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{Figures/S2_regular_means.pdf}
+\caption{Simulation~2. Individual trajectories for five subjects per group (gray) and empirical group means (color) for each of the five outcomes in the first regular dataset.}
+\label{fig:sim2}
+\Description{The five panels show differences in outcome levels and longitudinal variation between simulated groups.}
+\end{figure}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.465\linewidth]{Figures/S1_clean.pdf}\hspace{.02\linewidth}
+\includegraphics[width=.465\linewidth]{Figures/S1_clean_heatmap.pdf}
+\caption{Simulation~1 with regular visits and equal marker effect variances. Left, ARI across 50 datasets. Right, the fraction of non-tied datasets on which the column method exceeded the row method. \rwMV{} tied \rwSV{} twice and won the other 48 comparisons.}
+\label{fig:sim1_results}
+\Description{The multi-view variant has the highest mean adjusted Rand index in the clean setting.}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.465\linewidth]{Figures/S1_sampling.pdf}\hspace{.02\linewidth}
+\includegraphics[width=.465\linewidth]{Figures/S2_sampling.pdf}
+\caption{Regular and irregular observation times in Simulation~1 (left) and Simulation~2 (right). The shared curve design in Simulation~1 retains the same random quadratic coefficients across the ten regular visits of each subject. Each row represents 50 datasets.}
+\label{fig:sampling}
+\Description{The multi-view variant attains a higher mean ARI than the single-view variant in both irregular settings. The largest difference occurs under the shared curve design.}
+\end{figure*}
+
+\section{Details on Real-World Data}
+\label{sec:application_appendix}
+\paragraph{PBC2.}
+We analyzed 312 patients with primary biliary cirrhosis from a Mayo Clinic study (140 deaths). We transformed albumin, alkaline phosphatase, serum bilirubin and SGOT using $\log(1+x)$.
+
+\paragraph{AIDS.}
+The AIDS dataset contains longitudinal CD4 cell counts from HIV-infected individuals monitored in a clinical study. We used 1,405 measurements from 467 patients, of whom 188 died during follow-up.
+
+\paragraph{HEART.}
+The HEART dataset describes 256 patients monitored following aortic valve replacement surgery, with 54 deaths. The longitudinal markers were log left ventricular mass index, ejection fraction and log valve gradient. Subjects differed in the number and timing of follow-up measurements.
+
+\paragraph{PAQUID.}
+The PAQUID cohort was initiated to characterize changes in cognitive and functional status in older adults in France. We included participants with more than three visits and used MMSE, CES-D, BVRT and IST scores. Follow-up was measured from the first observed age to the age at dementia onset or censoring (\texttt{agedem}). Restricting the analysis to complete endpoint information and positive follow-up yielded 288 participants and 103 dementia events.

@@ -11,7 +11,7 @@ py_config()
 # =========================================================
 # R LIBRARIES
 # =========================================================
-library(TAPIO)
+library(TAPIO)  # simLongData generator
 library(clusterMLD)
 library(MASS)
 library(aricode)
@@ -164,10 +164,8 @@ def run_rankwalk_gnn(
 # =========================================================
 n_iter <- 50
 
-RES <- matrix(NaN, n_iter, 5)
+RES <- matrix(NaN, n_iter, 3)
 colnames(RES) <- c(
-  "TAPIO_PC1",
-  "TAPIO_weighted",
   "kml3d",
   "fPCA_KMeans", 
   "RankWalk_GNN"
@@ -219,35 +217,8 @@ for (ii in 1:n_iter) {
     FUN = function(x) x[1]
   )[,2]
 
-  set_levels <- 4
-  set_n_features <- NaN
-
-  DD <- as.matrix(Longdat2_wide[,4:ncol(Longdat2_wide)])
-
   # =====================================================
-  # METHOD 1: TAPIO PC1
-  # =====================================================
-  cat("TAPIO PC1\n")
-  res1 <- longTAPIO_trajectories(
-    DD, k = 4, user_id = Longdat2_wide$subject, levels = set_levels,
-    verbose = 0, n_trees = 500, method = "ward.D2",
-    n_features = set_n_features, do.leveling = TRUE, pca_selection = "first"
-  )
-  ari1 <- ARI(trueClusIDs, res1$cl)
-
-  # =====================================================
-  # METHOD 2: TAPIO weighted
-  # =====================================================
-  cat("TAPIO weighted\n")
-  res2 <- longTAPIO_trajectories(
-    DD, k = 4, user_id = Longdat2_wide$subject, levels = set_levels,
-    verbose = 0, n_trees = 500, method = "ward.D2",
-    n_features = set_n_features, do.leveling = TRUE, pca_selection = "random_weighted"
-  )
-  ari2 <- ARI(trueClusIDs, res2$cl)
-
-  # =====================================================
-  # METHOD 3: MULTIVARIATE KML3D
+  # METHOD 1: MULTIVARIATE KML3D
   # =====================================================
   cat("kml3d\n")
   
@@ -287,10 +258,10 @@ for (ii in 1:n_iter) {
   )
 
   cl_kml <- getClusters(object_kml, 4)
-  ari3 <- ARI(trueClusIDs, cl_kml)
+  ari1 <- ARI(trueClusIDs, cl_kml)
 
   # =====================================================
-  # METHOD 4: MULTIVARIATE fPCA + K-MEANS
+  # METHOD 2: MULTIVARIATE fPCA + K-MEANS
   # =====================================================
   cat("fPCA + KMeans\n")
   
@@ -305,10 +276,10 @@ for (ii in 1:n_iter) {
   }
   
   km_fpca <- kmeans(fpca_features, centers = 4, nstart = 25)
-  ari4 <- ARI(trueClusIDs, km_fpca$cluster)
+  ari2 <- ARI(trueClusIDs, km_fpca$cluster)
 
   # =====================================================
-  # METHOD 5: RankWalk GNN (Flattening - FULL SIGNAL)
+  # METHOD 3: RankWalk GNN (Flattening - FULL SIGNAL)
   # =====================================================
   cat("RankWalk GNN (Flattening)\n")
 
@@ -361,9 +332,9 @@ for (ii in 1:n_iter) {
   # -----------------------------------------------------
   km_gnn <- kmeans(subject_features, centers = 4, nstart = 25)
 
-  ari5 <- ARI(trueClusIDs, km_gnn$cluster)
+  ari3 <- ARI(trueClusIDs, km_gnn$cluster)
 
-  cat("ARI (RankWalk GNN + Flattening):", ari5, "\n")
+  cat("ARI (RankWalk GNN + Flattening):", ari3, "\n")
 
 
   # =====================================================
@@ -372,8 +343,6 @@ for (ii in 1:n_iter) {
   RES[ii,1] <- ari1
   RES[ii,2] <- ari2
   RES[ii,3] <- ari3
-  RES[ii,4] <- ari4
-  RES[ii,5] <- ari5
 
   print(RES)
 }

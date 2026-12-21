@@ -3,7 +3,7 @@ PYTHON ?= python3
 all:
 	cd latex && latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=../build RankWalk.tex
 	cp build/RankWalk.pdf RankWalk.pdf
-	cd latex && zip -q -X -9 -FS ../RankWalk-LaTeX.zip RankWalk.tex clinical_rows.tex simulation_rows.tex acmart.cls bibliography.bib Figures/*.pdf Makefile
+	cd latex && zip -q -X -9 -FS ../RankWalk-LaTeX.zip RankWalk.tex Supplement.tex clinical_rows.tex simulation_rows.tex acmart.cls bibliography.bib Figures/*.pdf Makefile
 
 figures:
 	cd .. && $(PYTHON) evaluation/comparison/compare.py

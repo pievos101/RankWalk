@@ -130,12 +130,12 @@
   },
   "scripts_sha256": {
     "paquid_agedem.R": "36a2368c68bfd110c44c64eb7e7157f14a79aa00d6bdb5133817213c0e407250",
-    "build_report.py": "9a9c0f724889dbf7a882d642ea29598d349df2a16bf6ee4d7004d42c5712dd49",
+    "build_report.py": "0faedbc3a8884646bb23cf9121eea0222aed5e7dea0e51fae710af25bdb7f999",
     "cluster.R": "8c8f0f8522d896535d79aaeeff994bd7ceab44b18f28a1420f945baed7b8ef48",
     "prepare_clinical.py": "6f3a481145afa9d3642a8211458dadb492bb5674c1dfd03b833e695f796ee5fc",
     "run_encoders.py": "282048c63b4a3b3c41b51412ba35054cb30a9993af1ba47993d7b6b0df6540d9",
     "install-r.sh": "5c4e01793ab63c6b7a027a983d53879529b5333ea43f021388a0e4bf2f457720",
-    "repository_diagnostics.R": "0a9224b6fc1a56afefdfc75e99f076d59854f8c898110c779e40adec320fe89e",
+    "repository_diagnostics.R": "ae53f5ceb9c0e1bb02c086ffbeb89db04a1527f9eb3dbf7b155cc2d2b3a31b43",
     "clinical_HEART.R": "e0c76f8b32ddb8f5488fd76d73335a90b30929112138f534c76627fa38f18644",
     "run_controls.py": "3101f55a21eb089948ca6ba3502bf59e43e0adddc03373a70ce096fc36b4b8d4",
     "clinical_AIDS.R": "e3fcb00a062338fdf2e0ba7e975b687810cd29080a1beec68178a33ccae500ac",
@@ -147,8 +147,8 @@
     "real_one.py": "a3f6bd18aaab12559b16473c4d6c169b9b4af24344d6ee8e47978a4b98876a79",
     "run_rankwalk.py": "73e1d3806cda48ca3d5f0c72ce59557a79e681218202b73f7bef3d34b67945ab",
     "bundle.py": "4a224f162c2168844de5b4f0123a76ee4ab57a8f41286ce82cd9792c9847c6a4",
-    "validate_progress.py": "e189b4bc6f6149e55156b32b28cc4836b724d1acd8c3f551119292937833841c",
-    "run_baselines.R": "bf14b640dc06320683db1493ea3de24707e2b8be8393f81a9df5c957126bfb94",
+    "validate_progress.py": "e81f6703559c067ac56c9a92772dea0e2c9cdb41b63cb6d742a5abc967df9858",
+    "run_baselines.R": "05de8d01cdf931aa8c7d3060699e5638a3bd0da6253b6352f0a33f05e7011c23",
     "ts2vec_latent_diagnostic.py": "ddd32e5ff9c7925b74926e1ee92ac5ff08e1a49eab4bd7fd0473a4440bc9ef91",
     "freeze_manifest.py": "2fe1cf09a84cfb28e9e87256c5c2dddbdcef01535f7e0c9d33c2f9d4405bc3cb",
     "evaluate_clinical.R": "f463dfa24ccd28b912bc9ec6b8b1325a5244b23b5fffd87a091ed6129a63a300",
@@ -162,5 +162,11 @@
     "export_clinical.R": "5d4c9591e983c2f42392454f04d5853f096444a81c9adf49fd8cf08ee42dcc23",
     "clinical_fpca.R": "5ac598f82ea288cabe951729e30a4d89952e35ac68c219592014fed03633dcf8",
     "clinical_sensitivity.R": "4ce4809a03069ceef7e803b966fdc29cda7f8c704c4fd1031d0430c9902269af"
+  },
+  "original_scripts_sha256_for_revised_files": {
+    "build_report.py": "9a9c0f724889dbf7a882d642ea29598d349df2a16bf6ee4d7004d42c5712dd49",
+    "repository_diagnostics.R": "0a9224b6fc1a56afefdfc75e99f076d59854f8c898110c779e40adec320fe89e",
+    "validate_progress.py": "e189b4bc6f6149e55156b32b28cc4836b724d1acd8c3f551119292937833841c",
+    "run_baselines.R": "bf14b640dc06320683db1493ea3de24707e2b8be8393f81a9df5c957126bfb94"
   }
 }

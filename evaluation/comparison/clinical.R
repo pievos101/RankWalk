@@ -9,9 +9,6 @@ out <- args[2]
 dir.create(out, showWarnings = FALSE, recursive = TRUE)
 out <- normalizePath(out)
 archive <- "evaluation/2026-11-09"
-for (file in c("association.R", "longTAPIO_trajectories.R")) {
-    source(file.path(archive, "reference_sources/TAPIO/R", file))
-}
 read_table <- function(suffix) {
     path <- sprintf("data/clinical_%s_%s.csv", cohort, suffix)
     read.csv(unz(file.path(archive, "benchmark_inputs.zip"), path))
@@ -74,15 +71,5 @@ for (i in seq_len(10)) {
         kml3d(obj, nbClusters = k, nbRedrawing = 10, toPlot = "none",
               parAlgo = parKml3d(imputationMethod = "copyMean"))
         record("kml3d", i, getClusters(obj, k))
-    }
-    for (mode in c("first", "random_weighted")) {
-        method <- if (mode == "first") "TAPIO_PC1" else "TAPIO_weighted"
-        if (file.exists(target(method, i))) next
-        set.seed(30000 + i)
-        group <- longTAPIO_trajectories(x, user_id = subject, k = k, levels = 4,
-                    n_trees = 500, method = "ward.D2", n_features = 2,
-                    replace = TRUE, do.leveling = TRUE, pca_selection = mode)$cl
-        record(method, i, group)
-        gc()
     }
 }

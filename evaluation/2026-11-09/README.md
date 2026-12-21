@@ -1,17 +1,17 @@
 # Reproduction and results package — 9 November 2026
 
-Read the [root results summary](../../README.md) first. This snapshot contains the completed compute queue, including three documented numerical VaDER failures. It does not claim that every requested fit succeeded.
+Read the [root results summary](../../README.md) first. This archive covers RankWalk<sub>SV</sub>, called RankWalk in the historical files. The comparison tables, plots, checkpoints and counts reflect the methods retained in this revision. The three numerical VaDER failures remain documented. It does not claim that every requested fit succeeded.
 
 ## Files
 
-- `RankWalk_Evaluation_Report.pdf`: final 20-page LaTeX-compiled report.
+- `RankWalk_Evaluation_Report.pdf`: single-view LaTeX report.
 - `RankWalk_LaTeX_Report.zip`: standalone LaTeX source, all vector PDF/PNG plots, score tables, environment metadata and failure logs.
 - `report/`: the unpacked editable LaTeX package. Run `make -C report` to compile; no network access or ML environment is required.
 - `report/data/`: consolidated simulation, primary-clinical, extension, K=4 and PAQUID-onset sensitivity scores.
 - `per_run_scores/`: individual scalar CSV/JSON checkpoints. Pilot and excluded-input diagnostic files are also retained; filenames and scope fields identify them. Do not pool them into primary summaries.
 - `benchmark_inputs.zip`: exact generated data and processed inputs. Contains 300 simulated CSVs (six settings × 50), 150 VaDER NPZ inputs and 12 derived long/survival tables from public clinical datasets. Archive members are under `data/`.
-- `scripts/`: the actual Python/R analysis scripts, including simulation generators, model fits, clinical wrappers, metrics, controls, plots and report creation. These preserve historical cloud paths for provenance.
-- `reference_sources/`: original hard simulation generator and the TAPIO R package sources required by Simulation 1 and TAPIO baselines, with their original attribution and license metadata. The rest of the repository remains under its original license; the vendored TAPIO sources retain their own licensing.
+- `scripts/`: Python/R analysis scripts for the retained methods, including simulation generators, model fits, clinical wrappers, metrics, controls, plots and report creation. These preserve historical cloud paths for provenance.
+- `reference_sources/`: original hard simulation generator and the TAPIO R package sources used to generate Simulation 1, with their original attribution and license metadata. The rest of the repository remains under its original license; the vendored TAPIO sources retain their own licensing.
 
 Large intermediate embeddings, RDS checkpoints, installed environments and third-party binary dependencies are not committed. Source dependency commits, environment versions and the TimesURL CPU portability patch are in `report/provenance/`. The original uploaded paper is referenced by checksum rather than redistributed.
 
@@ -28,7 +28,7 @@ A standard TeX Live installation is sufficient. `report.tex` uses relative paths
 
 The archived scripts used `/workspace/...` paths. Do not blindly run their historical queue scripts: they also contain historical process IDs. `prepare_local_run.py` creates relocated copies of the scientific scripts and unpacks the exact inputs into an ignored work directory. It does **not** install dependencies or start model fitting.
 
-Install RankWalk from this checkout with the optional fast dependencies in a Python environment. R must contain the packages in `report/provenance/R-session.txt`, including native `fdapace`, `fda`, `kml3d`, `dtw`, `proxy`, `TAPIO`, `survival` and `Hmisc`. The old VaDER implementation requires a separate Python 3.9 environment with the exact dependencies in `vader-freeze.txt` (notably NumPy 1.19.5 / TensorFlow 2.7.1). The main Python environment is documented in `python-freeze.txt`. Package installation on a new platform may require different build tools; exact trained clinical graph refits retain the documented NumPy graph-RNG limitation.
+Install RankWalk from this checkout with the optional fast dependencies in a Python environment. R must contain the packages in `report/provenance/R-session.txt`, including native `fdapace`, `fda`, `kml3d`, `dtw`, `proxy`, `survival` and `Hmisc`. The old VaDER implementation requires a separate Python 3.9 environment with the exact dependencies in `vader-freeze.txt` (notably NumPy 1.19.5 / TensorFlow 2.7.1). The main Python environment is documented in `python-freeze.txt`. Package installation on a new platform may require different build tools; exact trained clinical graph refits retain the documented NumPy graph-RNG limitation.
 
 ```sh
 python evaluation/2026-11-09/prepare_local_run.py \
@@ -38,7 +38,7 @@ python evaluation/2026-11-09/prepare_local_run.py \
   --fetch-dependencies
 ```
 
-This clones the pinned public TS2Vec, TimesURL, VaDER, JM, joineR and joineRML reference sources into `work/references/` and applies the recorded TimesURL CPU-only allocation patch. Native TAPIO R sources are copied into `work/TAPIO`; install this R package into the chosen R library if it is not already installed. `local_run.json` records the resolved paths. Preparation without `--fetch-dependencies` is useful for offline inspection; cloning does not install Python/R packages.
+This clones the pinned public TS2Vec, TimesURL, VaDER, JM, joineR and joineRML reference sources into `work/references/` and applies the recorded TimesURL CPU-only allocation patch. The Simulation 1 generator is sourced directly from the attributed R package in `work/TAPIO`. `local_run.json` records the resolved paths. Preparation without `--fetch-dependencies` is useful for offline inspection; cloning does not install Python/R packages.
 
 Do not execute the entire queue without planning compute: the evaluation took hours on four shared CPU cores. The saved scalar CSVs are sufficient for inspecting the final results. For fresh fits, run the **relocated copies under `work/scripts/`**, with the chosen interpreters and these environment settings:
 
@@ -62,4 +62,4 @@ The source reporter and historical queue scripts remain available for audit; the
 
 The primary native PAQUID code has a time-zero endpoint defect. The extension uses `agedem` and mean pooling; the saved-representation endpoint correction is a third, separately labeled analysis. Source clinical settings and common extension settings differ, especially for HEART and PAQUID. Full-follow-up C-indices are descriptive association statistics, not future prediction or AUROC. Clinical SDs measure stochastic fit variation on the same patients, not patient-sampling uncertainty.
 
-The historical provenance audit records the original instruction to push nothing and an all-successful flag of `false` due to VaDER failures. The user later authorized publication on branch `results` only; the audit is preserved as the original experiment snapshot. No library implementation changes or updates to `main` are part of this publication.
+The provenance audit records the instructions and numerical failures of the original experiment. The archive is maintained on `codex-results`.

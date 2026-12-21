@@ -3,12 +3,19 @@ suppressPackageStartupMessages(library(ggplot2))
 out <- "paper/latex/Figures"
 results <- "evaluation/comparison/results"
 dat <- read.csv(file.path(results, "simulation_runs.csv"))
-methods <- c("RankWalk", "Single view", "fPCA", "DTW", "kml3d", "TAPIO PC1",
-             "TAPIO weighted", "TS2Vec", "VaDER")
-# Keep the six manuscript colours, extending Set2 for the additional rows.
+methods <- c("RankWalk_MV", "RankWalk_SV", "fPCA", "DTW", "kml3d", "TS2Vec", "VaDER")
+# Plotmath renders the actual subscripts on both axes, including sampling labels.
+variant_labels <- function(x) {
+    as.expression(lapply(x, function(item) {
+        if (!startsWith(item, "RankWalk_")) return(item)
+        variant <- substr(item, 10, 11)
+        suffix <- substring(item, 12)
+        bquote(plain(RankWalk)[plain(.(variant))] * .(suffix))
+    }))
+}
 colours <- setNames(c("#E78AC3", "#B3B3B3", "#A6D854", "#FC8D62", "#8DA0CB",
-                      "#FFD92F", "#E5C494", "#F16D70", "#66C2A5"), methods)
-saveplot <- function(plot, name, w = 6.4, h = 5.95) {
+                      "#F16D70", "#66C2A5"), methods)
+saveplot <- function(plot, name, w = 6.4, h = 5.4) {
     ggsave(file.path(out, paste0(name, ".pdf")), plot, device = cairo_pdf,
            width = w, height = h, units = "in", bg = "white")
 }
@@ -16,7 +23,7 @@ base <- theme_minimal(base_size = 14) +
     theme(panel.grid.major.y = element_blank(), axis.text = element_text(colour = "grey20"),
           axis.text.x = element_text(angle = 35, hjust = 1), legend.position = "none")
 violins <- function(p) {
-    p + geom_violin(trim = FALSE, alpha = .4, colour = NA, scale = "width") +
+    p + scale_x_discrete(labels = variant_labels) + geom_violin(trim = FALSE, alpha = .4, colour = NA, scale = "width") +
         geom_boxplot(width = .15, outlier.shape = NA, alpha = .7, linewidth = .38) +
         geom_point(position = position_jitter(width = .08, height = 0, seed = 10802),
                    alpha = .4, size = 1.05) +
@@ -44,12 +51,12 @@ for (setting_name in c("S1_clean", "S1_noisy", "S2_regular")) {
     p <- ggplot(m, aes(method.col, method.row, fill = WinRate)) +
         geom_tile(colour = "white") +
         geom_text(aes(label = ifelse(is.na(WinRate), "", round(WinRate, 2)),
-                      colour = !is.na(WinRate) & (WinRate > .82 | WinRate < .14)), size = 3.75) +
+                      colour = !is.na(WinRate) & (WinRate > .82 | WinRate < .14)), size = 4.1) +
         scale_colour_manual(values = c("black", "white"), guide = "none") +
         scale_fill_gradient2(low = "firebrick", mid = "white", high = "darkgreen",
                              midpoint = .5, na.value = "grey90", limits = c(0, 1),
                              name = "Win rate") +
-        scale_x_discrete(expand = c(0, 0)) + scale_y_discrete(expand = c(0, 0)) +
+        scale_x_discrete(expand = c(0, 0), labels = variant_labels) + scale_y_discrete(expand = c(0, 0), labels = variant_labels) +
         theme_minimal(base_size = 13) + labs(x = NULL, y = NULL) +
         theme(panel.grid = element_blank(), axis.text = element_text(colour = "grey20"),
               axis.text.x = element_text(angle = 45, hjust = 1), legend.title = element_text(size = 11),
@@ -68,7 +75,7 @@ for (sim in c("S1", "S2")) {
     z$row <- factor(labels, levels = rev(unique(labels[order(match(z$setting, names(variant)),
                                                                  match(z$method, methods))])))
     p <- violins(ggplot(z, aes(row, ARI, fill = method))) +
-        scale_fill_manual(values = c("RankWalk" = "#777777", "Single view" = "#bababa")) +
+        scale_fill_manual(values = c("RankWalk_MV" = "#777777", "RankWalk_SV" = "#bababa")) +
         coord_flip(ylim = c(.35, 1)) + labs(x = NULL)
     saveplot(p, paste0(sim, "_sampling"), 6.4, 4.65)
 }

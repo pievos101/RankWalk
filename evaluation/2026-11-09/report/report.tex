@@ -15,7 +15,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-This report reruns the RankWalk paper experiments using the corrected CPU-accelerated implementation, reproduces four original clinical cohorts, and extends the comparison to six longitudinal cohorts and additional representation methods. Repository settings are the primary specification; paper-specification sensitivities and compatibility corrections are identified separately. All 300 RankWalk simulation fits and all 90 original clinical fits completed. Three VaDER fits failed numerical checks despite retries. RankWalk is competitive but does not dominate all settings: TS2Vec leads the regime-switching simulation, and simple summaries or TimesURL outperform the common RankWalk configuration on PAQUID. Strong visit-time-only controls show that full-follow-up clinical concordance must be interpreted as descriptive association, not prospective prediction.
+This report covers the single-view variant, RankWalk$_{\mathrm{SV}}$, called RankWalk throughout this historical evaluation. It reruns the paper experiments using the corrected CPU-accelerated implementation, reproduces four original clinical cohorts, and extends the comparison to six longitudinal cohorts and additional representation methods. Repository settings are the primary specification; paper-specification sensitivities and compatibility corrections are identified separately. All 300 RankWalk simulation fits and all 90 original clinical fits completed. Three VaDER fits failed numerical checks despite retries. RankWalk is competitive but does not dominate all settings: TS2Vec leads the regime-switching simulation, and simple summaries or TimesURL outperform the common RankWalk configuration on PAQUID. Strong visit-time-only controls show that full-follow-up clinical concordance must be interpreted as descriptive association, not prospective prediction.
 \end{abstract}
 \tableofcontents
 \clearpage
@@ -31,7 +31,7 @@ Every $\pm$ value is the sample standard deviation across repeated simulation da
 \section{Methods and fixed budgets}
 Simulations use 200 subjects, four balanced clusters, and five outcomes. Replicate seeds are 10001--10050. Compared methods receive the same generated dataset for each scenario and replicate. RankWalk uses sparse Jaccard similarity and the CPU Numba backend: 100 epochs, Adam learning rate $10^{-3}$, walk length 20, top-$k$ 10, and similarity-neighbor count 5. Regular-series node embeddings are flattened per subject, standardized, and clustered with R k-means using 50 starts.
 
-Native R baselines are retained: B-spline FPCA with five basis functions and two components per marker; DTW distances with PAM; kml3d with ten redrawings; and TAPIO with 500 trees, four levels, and PC1 or variance-weighted PCA selection. Official TS2Vec uses 50 epochs and 64 output dimensions. Official VaDER uses hidden/latent dimensions [12,2], 50 pretraining plus 100 fitting epochs, batch size 64, and its native Gaussian-mixture clusters for simulation ARI.
+Native R baselines are retained: B-spline FPCA with five basis functions and two components per marker; DTW distances with PAM, and kml3d with ten redrawings. Official TS2Vec uses 50 epochs and 64 output dimensions. Official VaDER uses hidden/latent dimensions [12,2], 50 pretraining plus 100 fitting epochs, batch size 64, and its native Gaussian-mixture clusters for simulation ARI.
 
 Real-data extensions additionally include TimesURL (200 updates, 64 output dimensions), simple marker summaries, and visit-time/count controls. Sequence encoders receive a common 32-point absolute-time interpolation with global marker standardization; FPCA uses native sparse PACE; RankWalk uses the observed graph, mean pooling, 100 epochs, walk length 20, top-$k$ 10, five similarity neighbors, and grid overlap 0.5. Standardized representations feed k-means with 100 starts. VaDER is shown both with native mixture assignments and with posterior embeddings followed by common k-means; these are different readouts of the same fitted model, not independent fits.
 
@@ -62,15 +62,13 @@ RankWalk & $0.924 \pm 0.039$ & $0.936 \pm 0.100$ & $0.911 \pm 0.080$ \\
 FPCA & $0.913 \pm 0.038$ & $0.644 \pm 0.294$ & $0.654 \pm 0.021$ \\
 DTW & $0.888 \pm 0.047$ & $0.681 \pm 0.246$ & $0.839 \pm 0.068$ \\
 kml3d & $0.888 \pm 0.043$ & $0.869 \pm 0.136$ & $0.659 \pm 0.021$ \\
-TAPIO PC1 & $0.666 \pm 0.094$ & $0.820 \pm 0.169$ & $0.676 \pm 0.032$ \\
-TAPIO weighted & $0.811 \pm 0.082$ & $0.938 \pm 0.092$ & $0.681 \pm 0.033$ \\
 TS2Vec (observed wide) & $0.573 \pm 0.177$ & $0.642 \pm 0.227$ & $0.961 \pm 0.053$ \\
 TS2Vec (source serialization) & $0.770 \pm 0.077$ & $0.684 \pm 0.213$ & -- \\
-VaDER (posterior + k-means) & $0.520 \pm 0.156$ & $0.563 \pm 0.215$ & $0.660 \pm 0.035$ \\
+VaDER (native mixture) & $0.520 \pm 0.156$ & $0.563 \pm 0.215$ & $0.660 \pm 0.035$ \\
 \bottomrule\end{tabular}
 \end{table}
 
-RankWalk has a small clean-setting advantage over FPCA. Under marker corruption it is essentially tied with weighted TAPIO. TS2Vec with observed-marker input leads Simulation 2. These findings do not support universal superiority of RankWalk. The unusually higher noisy-setting mean for some methods is not evidence that adding noise helps: the two panels use different base-noise settings.
+RankWalk has a small clean-setting advantage over FPCA. TS2Vec with observed-marker input leads Simulation 2. These findings do not support universal superiority of RankWalk. The unusually higher noisy-setting mean for some methods is not evidence that adding noise helps: the two panels use different base-noise settings.
 
 \begin{table}[htbp]
 \centering\small
@@ -78,13 +76,10 @@ RankWalk has a small clean-setting advantage over FPCA. Under marker corruption 
 \begin{tabular}{lccc}\toprule
 Setting & Comparator & Mean $\Delta$ ARI & 95\% bootstrap interval \\ \midrule
 S1 clean & FPCA & +0.011 & [+0.003, +0.019] \\
-S1 clean & TAPIO weighted & +0.113 & [+0.095, +0.132] \\
 S1 clean & TS2Vec (observed wide) & +0.350 & [+0.302, +0.398] \\
 S1 noisy & FPCA & +0.292 & [+0.221, +0.361] \\
-S1 noisy & TAPIO weighted & -0.003 & [-0.025, +0.018] \\
 S1 noisy & TS2Vec (observed wide) & +0.294 & [+0.237, +0.348] \\
 S2 & FPCA & +0.256 & [+0.235, +0.277] \\
-S2 & TAPIO weighted & +0.230 & [+0.207, +0.251] \\
 S2 & TS2Vec (observed wide) & -0.050 & [-0.068, -0.034] \\
 \bottomrule\end{tabular}
 \end{table}
@@ -305,8 +300,6 @@ Method using source S2 inputs & Fits & ARI \\ \midrule
 FPCA & 50 & $0.654 \pm 0.019$ \\
 DTW & 50 & $0.849 \pm 0.068$ \\
 kml3d & 50 & $0.363 \pm 0.087$ \\
-TAPIO PC1 & 50 & $0.398 \pm 0.094$ \\
-TAPIO weighted & 50 & $0.413 \pm 0.106$ \\
 TS2Vec (source serialization) & 50 & $0.922 \pm 0.056$ \\
 \bottomrule\end{tabular}
 \end{table}

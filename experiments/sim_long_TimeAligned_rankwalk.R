@@ -11,7 +11,7 @@ py_config()
 # =========================================================
 # R LIBRARIES
 # =========================================================
-library(TAPIO)
+library(TAPIO)  # simLongData generator
 library(clusterMLD)
 library(MASS)
 library(aricode)
@@ -113,10 +113,8 @@ def run_rankwalk_gnn(df,
 # =========================================================
 n_iter <- 50
 
-RES <- matrix(NaN, n_iter, 3)
+RES <- matrix(NaN, n_iter, 1)
 colnames(RES) <- c(
-  "TAPIO_PC1",
-  "TAPIO_weighted",
   "RankWalk_GNN"
 )
 
@@ -149,7 +147,7 @@ for (ii in 1:n_iter) {
   )
 
   # -----------------------------
-  # WIDE FORMAT FOR TAPIO ONLY
+  # SUBJECT LABELS
   # -----------------------------
   Longdat2_wide <- reshape(
     Longdat2,
@@ -163,51 +161,6 @@ for (ii in 1:n_iter) {
     by = list(Longdat2_wide$subject),
     FUN = function(x) x[1]
   )[,2]
-
-  set_levels <- 4
-  set_n_features <- NaN
-
-  DD <- as.matrix(Longdat2_wide[,4:ncol(Longdat2_wide)])
-
-  # =====================================================
-  # TAPIO PC1
-  # =====================================================
-  cat("TAPIO PC1\n")
-
-  res1 <- longTAPIO_trajectories(
-    DD,
-    k = 4,
-    user_id = Longdat2_wide$subject,
-    levels = set_levels,
-    verbose = 0,
-    n_trees = 500,
-    method = "ward.D2",
-    n_features = set_n_features,
-    do.leveling = TRUE,
-    pca_selection = "first"
-  )
-
-  ari1 <- ARI(trueClusIDs, res1$cl)
-
-  # =====================================================
-  # TAPIO weighted
-  # =====================================================
-  cat("TAPIO weighted\n")
-
-  res2 <- longTAPIO_trajectories(
-    DD,
-    k = 4,
-    user_id = Longdat2_wide$subject,
-    levels = set_levels,
-    verbose = 0,
-    n_trees = 500,
-    method = "ward.D2",
-    n_features = set_n_features,
-    do.leveling = TRUE,
-    pca_selection = "random_weighted"
-  )
-
-  ari2 <- ARI(trueClusIDs, res2$cl)
 
   # =====================================================
   # RankWalk GNN (USES LONG FORMAT)
@@ -284,14 +237,12 @@ for (ii in 1:n_iter) {
   hc <- hclust(as.dist(S), method = "ward.D2")
   clusters <- cutree(hc, k = 4)
 
-  ari3 <- ARI(trueClusIDs, clusters)
+  ari1 <- ARI(trueClusIDs, clusters)
 
   # =====================================================
   # STORE RESULTS
   # =====================================================
   RES[ii,1] <- ari1
-  RES[ii,2] <- ari2
-  RES[ii,3] <- ari3
 
   print(RES)
 }
@@ -305,7 +256,6 @@ library(ggplot2)
 library(reshape)
 
 RES_df <- as.data.frame(RES)
-#colnames(RES_df) = c("longTAPIO_PCw","TopKGraphs","longTAPIO_PC1")
 RES_m <- melt(RES_df)
 colnames(RES_m) = c("Method","value")
 

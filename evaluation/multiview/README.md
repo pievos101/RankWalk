@@ -2,7 +2,7 @@
 
 [Manuscript](../../paper/RankWalk.pdf) · [LaTeX ZIP](../../paper/RankWalk-LaTeX.zip) · [Original evaluation and baseline scripts](../2026-11-09/README.md)
 
-The manuscript calls `multiview` **RankWalk** and `original` **Single view**. Both use the archived [inputs](../2026-11-09/benchmark_inputs.zip), including the corrected PAQUID endpoint. See the [full benchmark](../comparison/README.md) for all comparators and the ggplot2 figures. Run commands from the repository root on `codex-results`.
+The manuscript calls `multiview` **RankWalk<sub>MV</sub>** and `original` **RankWalk<sub>SV</sub>**. Both use the archived [inputs](../2026-11-09/benchmark_inputs.zip), including the corrected PAQUID endpoint. See the [full benchmark](../comparison/README.md) for all comparators and the ggplot2 figures. Run commands from the repository root on `codex-results`.
 
 ## Regenerate the new tables without fitting models
 
@@ -47,7 +47,7 @@ python evaluation/multiview/summarize.py --runs build/replay --results build/rep
 
 ## Paired design
 
-Each fit uses the first graph for both the original result and the first Multi-View block. For the second graph, subtract the observed mean for each subject and marker before window aggregation. Only neighbor selection changes. The node inputs, temporal connections, random subspace seeds, encoder settings and subject order match. Each graph gets its own Jaccard similarities, sampled walks and GCN fit. R scales each feature across patients, replaces constant coordinates with zero and resets the same seed before each k-means fit. Clinical events, simulated labels and hidden regimes are excluded from the input features.
+Each fit uses the first graph for both the original result and the first RankWalk<sub>MV</sub> block. For the second graph, subtract the observed mean for each subject and marker before window aggregation. Only neighbor selection changes. The node inputs, temporal connections, random subspace seeds, encoder settings and subject order match. Each graph gets its own Jaccard similarities, sampled walks and GCN fit. R scales each feature across patients, replaces constant coordinates with zero and resets the same seed before each k-means fit. Clinical events, simulated labels and hidden regimes are excluded from the input features.
 
 | Setting | Graph | Readout | Epochs | Walk length / top k |
 |---|---|---|---:|---|

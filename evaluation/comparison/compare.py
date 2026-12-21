@@ -13,12 +13,12 @@ MAIN = ("S1_clean", "S1_noisy", "S2_regular")
 EXTRA = ("S1_irregular", "S1_subject_curve", "S2_irregular")
 COHORTS = {"PBC2": (312, 140, 3), "AIDS": (467, 188, 3),
            "HEART": (256, 54, 2), "PAQUID": (288, 103, 3)}
-RANK = ["RankWalk", "Single view"]
-BASE = {"fPCA": "fPCA", "DTW": "DTW", "kml3d": "kml3d", "TAPIO_PC1": "TAPIO PC1",
-        "TAPIO_weighted": "TAPIO weighted", "TS2Vec_observed": "TS2Vec", "VaDER": "VaDER"}
+RANK = ["RankWalk_MV", "RankWalk_SV"]
+BASE = {"fPCA": "fPCA", "DTW": "DTW", "kml3d": "kml3d",
+        "TS2Vec_observed": "TS2Vec", "VaDER": "VaDER"}
 METHODS = RANK + list(BASE.values())
 CLINICAL = METHODS + ["Visit times"]
-NEW = ("DTW", "kml3d", "TAPIO_PC1", "TAPIO_weighted")
+NEW = ("DTW", "kml3d")
 
 
 def read(path):
@@ -114,6 +114,10 @@ def cell(mu, sd, best):
     return "$" + value + "$"
 
 
+def label(method):
+    return dict(zip(RANK, (r"\rwMV", r"\rwSV"))).get(method, method)
+
+
 def tables(sim, clin):
     sims = {(s, m): summary(sim, s, m) for s in MAIN for m in METHODS}
     clinical = {(s, m): summary(clin, s, m) for s in COHORTS for m in CLINICAL}
@@ -123,13 +127,13 @@ def tables(sim, clin):
           [[s, m, *COHORTS[s], *row] for (s, m), row in clinical.items()])
     simrows, clinrows = [], []
     for m in METHODS:
-        row = [m]
+        row = [label(m)]
         for s in MAIN:
             n, mu, sd = sims[s, m]
             row.append(cell(mu, sd, mu == max(sims[s, a][1] for a in METHODS)))
         simrows.append(row)
     for m in CLINICAL:
-        row = [m]
+        row = [label(m)]
         for s in COHORTS:
             n, mu, sd, chi, _, valid = clinical[s, m]
             row += [cell(mu, sd, mu == max(clinical[s, a][1] for a in METHODS)), f"{chi:.1f}"]

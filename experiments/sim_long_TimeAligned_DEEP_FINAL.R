@@ -11,7 +11,7 @@ py_config()
 # =========================================================
 # R LIBRARIES
 # =========================================================
-library(TAPIO)
+library(TAPIO)  # simLongData generator
 library(clusterMLD)
 library(MASS)
 library(aricode)
@@ -161,11 +161,9 @@ def run_ts2vec_official(df, epochs=100):
 # =========================================================
 n_iter <- 50
 
-RES <- matrix(NaN, n_iter, 7)
+RES <- matrix(NaN, n_iter, 5)
 
 colnames(RES) <- c(
-  "TAPIO_PC1",
-  "TAPIO_weighted",
   "kml3d",
   "fPCA_KMeans",
   "DTW",
@@ -211,43 +209,6 @@ for (ii in 1:n_iter) {
     FUN = function(x) x[1]
   )[,2]
 
-  set_levels <- 4
-  DD <- as.matrix(Longdat2_wide[,4:ncol(Longdat2_wide)])
-
-  # =====================================================
-  # TAPIO PC1
-  # =====================================================
-  cat("TAPIO PC1\n")
-  res1 <- longTAPIO_trajectories(
-    DD, k = 4,
-    user_id = Longdat2_wide$subject,
-    levels = set_levels,
-    verbose = 0,
-    n_trees = 500,
-    method = "ward.D2",
-    n_features = NaN,
-    do.leveling = TRUE,
-    pca_selection = "first"
-  )
-  ari1 <- ARI(trueClusIDs, res1$cl)
-
-  # =====================================================
-  # TAPIO weighted
-  # =====================================================
-  cat("TAPIO weighted\n")
-  res2 <- longTAPIO_trajectories(
-    DD, k = 4,
-    user_id = Longdat2_wide$subject,
-    levels = set_levels,
-    verbose = 0,
-    n_trees = 500,
-    method = "ward.D2",
-    n_features = NaN,
-    do.leveling = TRUE,
-    pca_selection = "random_weighted"
-  )
-  ari2 <- ARI(trueClusIDs, res2$cl)
-
   # =====================================================
   # kml3d
   # =====================================================
@@ -278,7 +239,7 @@ for (ii in 1:n_iter) {
     parAlgo = parKml3d(imputationMethod = "copyMean")
   )
 
-  ari3 <- ARI(trueClusIDs, getClusters(object_kml, 4))
+  ari1 <- ARI(trueClusIDs, getClusters(object_kml, 4))
 
   # =====================================================
   # fPCA + KMeans
@@ -294,7 +255,7 @@ for (ii in 1:n_iter) {
     fpca_features <- cbind(fpca_features, fpca_res$scores)
   }
 
-  ari4 <- ARI(trueClusIDs, kmeans(fpca_features, 4, nstart = 25)$cluster)
+  ari2 <- ARI(trueClusIDs, kmeans(fpca_features, 4, nstart = 25)$cluster)
 
   # =====================================================
   # DTW CLUSTERING (NEW BASELINE)
@@ -321,9 +282,9 @@ for (ii in 1:n_iter) {
   # k-means via PAM on distance
   km_dtw <- cluster::pam(as.dist(dmat), k = 4)
 
-  ari5 <- ARI(trueClusIDs, km_dtw$clustering)
+  ari3 <- ARI(trueClusIDs, km_dtw$clustering)
 
-  cat("ARI DTW:", ari5, "\n")
+  cat("ARI DTW:", ari3, "\n")
 
   # =====================================================
   # TS2VEC OFFICIAL (AFTER DTW)
@@ -334,12 +295,12 @@ for (ii in 1:n_iter) {
 
   emb_ts <- res_ts$embeddings
 
-  ari6 <- ARI(
+  ari4 <- ARI(
     trueClusIDs,
     kmeans(scale(emb_ts), 4, nstart = 25)$cluster
   )
 
-  cat("ARI TS2Vec:", ari6, "\n")
+  cat("ARI TS2Vec:", ari4, "\n")
 
   # =====================================================
   # RankWalk GNN (LAST)
@@ -356,19 +317,19 @@ for (ii in 1:n_iter) {
     as.vector(t(emb[idx,,drop=FALSE]))
   })
 
-  ari7 <- ARI(
+  ari5 <- ARI(
     trueClusIDs,
     kmeans(scale(do.call(rbind, feat)), 4, nstart = 50)$cluster
   )
 
-  cat("ARI RankWalk:", ari7, "\n")
+  cat("ARI RankWalk:", ari5, "\n")
 
   # =====================================================
   # STORE RESULTS
   # =====================================================
-  RES[ii,] <- c(ari1, ari2, ari3, ari4, ari5, ari6, ari7)
+  RES[ii,] <- c(ari1, ari2, ari3, ari4, ari5)
 
-  print(RES[,2:7])
+  print(RES)
 }
 
 

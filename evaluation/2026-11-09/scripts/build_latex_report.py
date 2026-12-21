@@ -17,8 +17,8 @@ for p in R.glob('*_working_tree.patch'):shutil.copy2(p,O/'provenance'/p.name)
 fail=json.loads((R/'failed_runs.json').read_text())
 for item in fail['failures']:shutil.copy2(R/item['log'],O/'logs'/Path(item['log']).name)
 sim=pd.read_csv(O/'data/simulation_results.csv');summary=pd.read_csv(O/'data/simulation_summary.csv');ext=pd.read_csv(O/'data/clinical_extension_results.csv');primary=pd.read_csv(O/'data/clinical_primary_results.csv');sens=pd.read_csv(O/'data/sensitivity_all.csv');agedem=pd.read_csv(O/'data/agedem_all.csv')
-methods=['RankWalk','fPCA','DTW','kml3d','TAPIO_PC1','TAPIO_weighted','TS2Vec_observed','TS2Vec_repo','VaDER']
-names={'fPCA':'FPCA','TAPIO_PC1':'TAPIO PC1','TAPIO_weighted':'TAPIO weighted','TS2Vec_observed':'TS2Vec (observed wide)','TS2Vec_repo':'TS2Vec (source serialization)','VaDER_native':'VaDER (native mixture)','TimeOnly':'Visit times/counts','ValueSummary':'Marker summaries','VaDER':'VaDER (posterior + k-means)'}
+methods=['RankWalk','fPCA','DTW','kml3d','TS2Vec_observed','TS2Vec_repo','VaDER']
+names={'fPCA':'FPCA','TS2Vec_observed':'TS2Vec (observed wide)','TS2Vec_repo':'TS2Vec (source serialization)','VaDER_native':'VaDER (native mixture)','TimeOnly':'Visit times/counts','ValueSummary':'Marker summaries','VaDER':'VaDER (posterior + k-means)'}
 def esc(s):
  for a,b in [('\\',r'\textbackslash{}'),('&',r'\&'),('%',r'\%'),('_',r'\_'),('#',r'\#')]:s=str(s).replace(a,b)
  return s
@@ -48,7 +48,7 @@ add(r'''\documentclass[11pt,a4paper]{article}
 \begin{document}
 \maketitle
 \begin{abstract}
-This report reruns the RankWalk paper experiments using the corrected CPU-accelerated implementation, reproduces four original clinical cohorts, and extends the comparison to six longitudinal cohorts and additional representation methods. Repository settings are the primary specification; paper-specification sensitivities and compatibility corrections are identified separately. All 300 RankWalk simulation fits and all 90 original clinical fits completed. Three VaDER fits failed numerical checks despite retries. RankWalk is competitive but does not dominate all settings: TS2Vec leads the regime-switching simulation, and simple summaries or TimesURL outperform the common RankWalk configuration on PAQUID. Strong visit-time-only controls show that full-follow-up clinical concordance must be interpreted as descriptive association, not prospective prediction.
+This report covers the single-view variant, RankWalk$_{\mathrm{SV}}$, called RankWalk throughout this historical evaluation. It reruns the paper experiments using the corrected CPU-accelerated implementation, reproduces four original clinical cohorts, and extends the comparison to six longitudinal cohorts and additional representation methods. Repository settings are the primary specification; paper-specification sensitivities and compatibility corrections are identified separately. All 300 RankWalk simulation fits and all 90 original clinical fits completed. Three VaDER fits failed numerical checks despite retries. RankWalk is competitive but does not dominate all settings: TS2Vec leads the regime-switching simulation, and simple summaries or TimesURL outperform the common RankWalk configuration on PAQUID. Strong visit-time-only controls show that full-follow-up clinical concordance must be interpreted as descriptive association, not prospective prediction.
 \end{abstract}
 \tableofcontents
 \clearpage
@@ -64,7 +64,7 @@ Every $\pm$ value is the sample standard deviation across repeated simulation da
 \section{Methods and fixed budgets}
 Simulations use 200 subjects, four balanced clusters, and five outcomes. Replicate seeds are 10001--10050. Compared methods receive the same generated dataset for each scenario and replicate. RankWalk uses sparse Jaccard similarity and the CPU Numba backend: 100 epochs, Adam learning rate $10^{-3}$, walk length 20, top-$k$ 10, and similarity-neighbor count 5. Regular-series node embeddings are flattened per subject, standardized, and clustered with R k-means using 50 starts.
 
-Native R baselines are retained: B-spline FPCA with five basis functions and two components per marker; DTW distances with PAM; kml3d with ten redrawings; and TAPIO with 500 trees, four levels, and PC1 or variance-weighted PCA selection. Official TS2Vec uses 50 epochs and 64 output dimensions. Official VaDER uses hidden/latent dimensions [12,2], 50 pretraining plus 100 fitting epochs, batch size 64, and its native Gaussian-mixture clusters for simulation ARI.
+Native R baselines are retained: B-spline FPCA with five basis functions and two components per marker; DTW distances with PAM, and kml3d with ten redrawings. Official TS2Vec uses 50 epochs and 64 output dimensions. Official VaDER uses hidden/latent dimensions [12,2], 50 pretraining plus 100 fitting epochs, batch size 64, and its native Gaussian-mixture clusters for simulation ARI.
 
 Real-data extensions additionally include TimesURL (200 updates, 64 output dimensions), simple marker summaries, and visit-time/count controls. Sequence encoders receive a common 32-point absolute-time interpolation with global marker standardization; FPCA uses native sparse PACE; RankWalk uses the observed graph, mean pooling, 100 epochs, walk length 20, top-$k$ 10, five similarity neighbors, and grid overlap 0.5. Standardized representations feed k-means with 100 starts. VaDER is shown both with native mixture assignments and with posterior embeddings followed by common k-means; these are different readouts of the same fitted model, not independent fits.
 
@@ -91,14 +91,14 @@ for m in methods:
  for scenario in ['S1_clean','S1_noisy','S2_regular']:
   z=sim[(sim.scenario==scenario)&(sim.method==m)].ARI
   vals.append(pm(z) if len(z) else '--')
- rows.append([label(m)]+vals)
+ rows.append([label("VaDER_native" if m == "VaDER" else m)]+vals)
 table(['Method','S1 clean','S1 noisy marker','S2 switching'],rows,'Mean ARI $\\pm$ SD. All cells use 50 replicates except VaDER S2 (49 successful fits). Source-serialized TS2Vec is a separate input sensitivity; its leaked S2 version is excluded here.')
-add(r'''RankWalk has a small clean-setting advantage over FPCA. Under marker corruption it is essentially tied with weighted TAPIO. TS2Vec with observed-marker input leads Simulation 2. These findings do not support universal superiority of RankWalk. The unusually higher noisy-setting mean for some methods is not evidence that adding noise helps: the two panels use different base-noise settings.''')
+add(r'''RankWalk has a small clean-setting advantage over FPCA. TS2Vec with observed-marker input leads Simulation 2. These findings do not support universal superiority of RankWalk. The unusually higher noisy-setting mean for some methods is not evidence that adding noise helps: the two panels use different base-noise settings.''')
 # paired bootstrap, fixed seed and unadjusted exploratory intervals
 bootrows=[]
 for scenario,sc in [('S1_clean','S1 clean'),('S1_noisy','S1 noisy'),('S2_regular','S2')]:
  a=sim[(sim.scenario==scenario)&(sim.method=='RankWalk')].set_index('replicate').ARI
- for m in ['fPCA','TAPIO_weighted','TS2Vec_observed']:
+ for m in ['fPCA','TS2Vec_observed']:
   b=sim[(sim.scenario==scenario)&(sim.method==m)].set_index('replicate').ARI;ix=a.index.intersection(b.index);v=(a.loc[ix]-b.loc[ix]).to_numpy();rng=np.random.default_rng(0);bs=rng.choice(v,size=(10000,len(v)),replace=True).mean(1);lo,hi=np.quantile(bs,[.025,.975]);bootrows.append([sc,label(m),f'{v.mean():+.3f}',f'[{lo:+.3f}, {hi:+.3f}]'])
 table(['Setting','Comparator','Mean $\\Delta$ ARI','95\\% bootstrap interval'],bootrows,'Paired RankWalk minus comparator differences. Percentile bootstrap over 50 paired replicates, 10,000 resamples; exploratory intervals are not adjusted for multiple comparisons.')
 for name,cap in [('S1_clean','Clean Simulation 1.'),('S1_noisy','Simulation 1 with one corrupted marker.'),('S2_regular','Observed-marker Simulation 2; latent regime is excluded from the comparator input.')]:
@@ -183,7 +183,7 @@ figure('S1_clean_trajectories.pdf','Fresh Simulation 1 replicate 1: all 200 subj
 figure('S2_regular_trajectories.pdf','Fresh Simulation 2 replicate 1: all 200 subjects, colored by ground-truth cluster.')
 add(r'\clearpage\section{Source-input leakage diagnostics}')
 rows=[]
-for m in ['fPCA','DTW','kml3d','TAPIO_PC1','TAPIO_weighted','TS2Vec_repo']:
+for m in ['fPCA','DTW','kml3d','TS2Vec_repo']:
  z=sim[(sim.scenario=='S2_regular_repo_latent_DIAGNOSTIC')&(sim.method==m)].ARI;rows.append([label(m),str(len(z)),pm(z)])
 table(['Method using source S2 inputs','Fits','ARI'],rows,'Source serialization includes unobserved simulator regime state. These are diagnostic reproduction results and are excluded from the observed-data competitor ranking.')
 figure('S2_regular_repo_latent_DIAGNOSTIC.pdf','Leaked-input source-script diagnostic only. These values must not be interpreted as observed-data comparator performance.')
@@ -194,8 +194,8 @@ add(r'\end{document}')
 
 Open `report.pdf`. Edit `report.tex` and run `make` to rebuild. Requires a standard TeX Live installation with pdflatex, booktabs, geometry, graphicx, hyperref and Latin Modern. No shell escape or network access is required.
 
-All file paths are relative. The figures directory includes every original evaluation plot plus final real-data extension plots, in PDF and PNG. Consolidated CSVs, provenance and the three VaDER failure logs are included. Scores are mean ± sample SD. Full-follow-up clinical concordance is descriptive association, not prospective accuracy. See the report for protocol differences and the failed-fit audit.
+All file paths are relative. The figures directory includes simulation and clinical plots for the retained methods, in PDF and PNG. Consolidated CSVs, provenance and the three VaDER failure logs are included. Scores are mean ± sample SD. Full-follow-up clinical concordance is descriptive association, not prospective accuracy. See the report for protocol differences and the failed-fit audit.
 
-No changes were pushed to RankWalk. This is a frozen report snapshot of the completed compute queue, including documented numerical failures.
+This historical evaluation uses the name RankWalk for RankWalk<sub>SV</sub>. Its tables, plots and score files cover the retained comparators. The current two-variant comparison is in the main manuscript on `codex-results`.
 ''')
 print('LaTeX report created:',O/'report.tex')

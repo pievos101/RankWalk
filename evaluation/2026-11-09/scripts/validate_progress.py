@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd,numpy as np
 R=Path('/workspace/rankwalk-paper-reproduction');problems=[];counts={};missing=[]
 for s in ['S1_clean','S1_noisy','S2_regular','S1_irregular','S2_irregular','S1_subject_curve']:
- methods=['RankWalk'] if 'irregular' in s else ['RankWalk','fPCA'] if s=='S1_subject_curve' else ['RankWalk','fPCA','DTW','TAPIO_PC1','TAPIO_weighted','kml3d','TS2Vec_observed','VaDER']
+ methods=['RankWalk'] if 'irregular' in s else ['RankWalk','fPCA'] if s=='S1_subject_curve' else ['RankWalk','fPCA','DTW','kml3d','TS2Vec_observed','VaDER']
  for method in methods:
   n=0
   for i in range(1,51):
@@ -27,7 +27,7 @@ for cohort in ['PROTHRO','RENAL']:
 for scenario in ['S1_clean','S1_noisy']:
  n=sum((R/'results'/f'{scenario}_{i:02d}_TS2Vec_repo.json').exists() for i in range(1,51));counts[scenario+'/TS2Vec_repo']=n
  if n<50:missing.append(f'{scenario}/TS2Vec_repo: {50-n} runs')
-for method in ['fPCA','DTW','TAPIO_PC1','TAPIO_weighted','kml3d','TS2Vec_repo']:
+for method in ['fPCA','DTW','kml3d','TS2Vec_repo']:
  n=sum((R/'results'/f'S2_regular_{i:02d}_{method+"_repo_latent" if method!="TS2Vec_repo" else "TS2Vec_repo_latent"}.{ "csv" if method!="TS2Vec_repo" else "json"}').exists() for i in range(1,51));counts['latent diagnostic/'+method]=n
  if n<50:missing.append(f'latent diagnostic/{method}: {50-n} runs')
 for cohort,target in [('PBC2',20),('AIDS',20),('HEART',20),('PAQUID',30)]:

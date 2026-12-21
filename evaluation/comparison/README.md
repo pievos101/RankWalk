@@ -2,11 +2,11 @@
 
 [Paper](../../paper/RankWalk.pdf) · [LaTeX ZIP](../../paper/RankWalk-LaTeX.zip) · [Simulation table](results/simulation_summary.csv) · [Clinical table](results/clinical_summary.csv) · [Paired counts](results/paired_wins.csv)
 
-Run the commands below from the repository root on `codex-results`. The paper calls the two-graph default **RankWalk** and the original graph **Single view**. In the earlier evaluation archive the name RankWalk means Single view.
+Run the commands below from the repository root on `codex-results`. The paper calls the two-graph default **RankWalk<sub>MV</sub>** and the original graph **RankWalk<sub>SV</sub>**. In the earlier evaluation archive the name RankWalk means RankWalk<sub>SV</sub>. The consolidated CSVs use `RankWalk_MV` and `RankWalk_SV`.
 
 ## Rebuild from released scores
 
-The ZIP includes the figures, generated rows, bibliography and class file. Unzip it and run `make` inside the extracted folder to build the paper with TeX Live, BibTeX and latexmk. For the repository build, use Python 3 with Matplotlib, R with Cairo PDF support and ggplot2 (tested with 3.5.1), and zip.
+The ZIP includes [Supplement.tex](../../paper/latex/Supplement.tex) with the simulation mathematics, the figures, generated rows, bibliography and class file. Unzip it and run `make` inside the extracted folder to build the paper with TeX Live, BibTeX and latexmk. For the repository build, use Python 3 with Matplotlib, R with Cairo PDF support and ggplot2 (tested with 3.5.1), and zip.
 
 ```sh
 make -C paper figures
@@ -17,16 +17,16 @@ make -C paper
 
 ## Source of each result
 
-- **RankWalk and Single view** use the [paired refits](../multiview/README.md). The first graph fit is identical within each pair. The two representations are clustered separately using the same seeds. Six settings with 50 datasets each give 600 ARIs. Clinical fits give 180 scores from 20 paired runs on PBC2, AIDS and HEART and 30 on PAQUID.
-- **Simulation baselines** use the [archived per-run scores](../2026-11-09/report/data/simulation_results.csv) on the same generated datasets. The three primary settings include fPCA, DTW, kml3d, TAPIO PC1, TAPIO weighted, TS2Vec on observed marker sequences and VaDER with its [native mixture assignments](../2026-11-09/scripts/vader_one.py). Simulated regimes and group labels are excluded from model inputs. The irregular and shared-curve analyses compare the two graph representations only.
+- **RankWalk<sub>MV</sub> and RankWalk<sub>SV</sub>** use the [paired refits](../multiview/README.md). The first graph fit is identical within each pair. The two representations are clustered separately using the same seeds. Six settings with 50 datasets each give 600 ARIs. Clinical fits give 180 scores from 20 paired runs on PBC2, AIDS and HEART and 30 on PAQUID.
+- **Simulation baselines** use the [archived per-run scores](../2026-11-09/report/data/simulation_results.csv) on the same generated datasets. The three primary settings include fPCA, DTW, kml3d, TS2Vec on observed marker sequences and VaDER with its [native mixture assignments](../2026-11-09/scripts/vader_one.py). Simulated regimes and group labels are excluded from model inputs. The irregular and shared-curve analyses compare the two graph representations only.
 - **Clinical fPCA, TS2Vec, VaDER and visit times** use [archived fits](../2026-11-09/report/data/clinical_extension_results.csv) at the cohort-specific cluster count. The source keys are fPCA, TS2Vec, VaDER_native and TimeOnly. The [archive guide](../2026-11-09/README.md) documents the separate neural environments and the original input generation and fitting scripts.
-- **Clinical DTW, kml3d and both longitudinal TAPIO variants** were added for this manuscript using the same [archived subjects and endpoints](../2026-11-09/benchmark_inputs.zip). [clinical_additions.csv](results/clinical_additions.csv) contains all 124 new fits. Only aggregate clinical results are reported.
+- **Clinical DTW and kml3d** were added for this manuscript using the same [archived subjects and endpoints](../2026-11-09/benchmark_inputs.zip). [clinical_additions.csv](results/clinical_additions.csv) contains all 44 new fits. Only aggregate clinical results are reported.
 
-The consolidated [simulation scores](results/simulation_runs.csv) contain 1,649 ARIs. The [clinical scores](results/clinical_runs.csv) contain 463 concordance estimates. Mean and sample SD use available fits. The heatmap entry in row A and column B is the proportion of non-tied datasets on which B beats A. We pair on replicate within setting and count absolute ARI differences up to 1e-10 as ties. Counts include both directions.
+The consolidated [simulation scores](results/simulation_runs.csv) contain 1,349 ARIs. The [clinical scores](results/clinical_runs.csv) contain 383 concordance estimates. Mean and sample SD use available fits. The heatmap entry in row A and column B is the proportion of non-tied datasets on which B beats A. We pair on replicate within setting and count absolute ARI differences up to 1e-10 as ties. Counts include both directions.
 
 ## Rerun the additional clinical methods
 
-We used R 4.5.0 with kml3d 2.5.0, dtw 1.23-3, proxy 0.4-29, cluster 2.1.8.1, fastcluster 1.3.0 and survival 3.8-3. The script sources the [archived TAPIO 1.2 functions](../2026-11-09/reference_sources/TAPIO/R/) directly. Use a fresh output directory for a new run. Existing per-fit files are treated as checkpoints.
+We used R 4.5.0 with kml3d 2.5.0, dtw 1.23-3, proxy 0.4-29, cluster 2.1.8.1 and survival 3.8-3. Use a fresh output directory for a new run. Existing per-fit files are treated as checkpoints.
 
 ```sh
 export RGL_USE_NULL=TRUE OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
@@ -41,7 +41,7 @@ make -C paper
 
 The sequence methods use 32 equally spaced points on each cohort's absolute time axis, following [real_one.py](../2026-11-09/scripts/real_one.py). We interpolate linearly with constant boundary extension, average duplicate times and substitute the cohort marker mean for a wholly missing series. Each marker is standardized across the grid and subjects. RankWalk uses overlapping windows and fPCA uses sparse PACE. The observation schedule control uses summaries of distinct visit times alone.
 
-DTW uses partitioning around medoids once. For kml3d we use ten redrawings per fit. Longitudinal TAPIO uses 500 trees, four levels, Ward.D2 and two feature draws with replacement. On AIDS only CD4 is available, so both draws select CD4. Each stochastic comparator uses seeds 30001 through 30010. The paired RankWalk seeds and model settings are listed in the [paired guide](../multiview/README.md).
+DTW uses partitioning around medoids once. For kml3d we use ten redrawings per fit. Each stochastic comparator uses seeds 30001 through 30010. The paired RankWalk seeds and model settings are listed in the [paired guide](../multiview/README.md).
 
 ## Interpretation and missing fits
 
