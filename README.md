@@ -1,6 +1,6 @@
 # RankWalk
 
-**[Read the paper (PDF)](paper/RankWalk.pdf)** · **[Download the LaTeX ZIP](https://github.com/pievos101/RankWalk/raw/refs/heads/new-results/paper/RankWalk-LaTeX.zip)** · [Source](paper/latex/RankWalk.tex) · [Supplement](paper/latex/Supplement.tex) · [Results and reproduction](evaluation/comparison/README.md)
+**[Read the paper (PDF)](paper/RankWalk.pdf)** · **[Download the LaTeX ZIP](https://github.com/pievos101/RankWalk/raw/refs/heads/rankwalk-v2/paper/RankWalk-LaTeX.zip)** · [Source](paper/latex/RankWalk.tex) · [Supplement](paper/latex/Supplement.tex) · [Results and reproduction](evaluation/comparison/README.md)
 
 The paper *RankWalk: Graph Contrastive Learning for Clustering Longitudinal Disease Trajectories* calls the two-graph default **RankWalk<sub>MV</sub>** (`method="multiview"`). **RankWalk<sub>SV</sub>** (`method="original"`) uses the original marker-level graph. Figure 1 illustrates the two neighborhoods and the clustering step for each variant. The supplement contains the data-generating equations, parameters and sampling schedules for both simulation studies.
 
@@ -36,7 +36,7 @@ The following report and tables describe the 9 November 2026 evaluation of the o
 ## Downloads and report
 
 - [Compiled PDF report](evaluation/2026-11-09/RankWalk_Evaluation_Report.pdf)
-- [Download the full LaTeX package, including every plot and data table](https://github.com/pievos101/RankWalk/raw/refs/heads/new-results/evaluation/2026-11-09/RankWalk_LaTeX_Report.zip)
+- [Download the full LaTeX package, including every plot and data table](https://github.com/pievos101/RankWalk/raw/refs/heads/rankwalk-v2/evaluation/2026-11-09/RankWalk_LaTeX_Report.zip)
 - [Browse LaTeX source](evaluation/2026-11-09/report/report.tex), [plots](evaluation/2026-11-09/report/figures), and [consolidated CSV tables](evaluation/2026-11-09/report/data)
 - [Actual simulation and evaluation scripts](evaluation/2026-11-09/scripts)
 - [Per-run scalar results](evaluation/2026-11-09/per_run_scores)

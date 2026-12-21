@@ -18,7 +18,7 @@
 
 ```bash
 # Clone the repository
-git clone --branch new-results https://github.com/pievos101/RankWalk.git
+git clone --branch rankwalk-v2 https://github.com/pievos101/RankWalk.git
 cd RankWalk
 
 # Optional: create and activate a virtual environment
