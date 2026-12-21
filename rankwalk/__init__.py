@@ -4,3 +4,4 @@ from .contrastive import contrastive_loss_weighted_fixed, sample_pos_pairs_start
 from .utils import compute_jaccard_fast, compute_jaccard_sparse
 from .build_temporal_graph import build_temporal_graph_grid, build_temporal_graph_grid2, build_temporal_graph, build_temporal_graph_robust_knn, build_temporal_graph_final, build_temporal_graph_aligned
 from .readout import pool_trajectories
+from .trajectory import fit_rankwalk

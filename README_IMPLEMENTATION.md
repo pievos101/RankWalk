@@ -18,7 +18,7 @@
 
 ```bash
 # Clone the repository
-git clone https://github.com/pievos101/RankWalk.git
+git clone --branch codex-results https://github.com/pievos101/RankWalk.git
 cd RankWalk
 
 # Optional: create and activate a virtual environment
@@ -29,6 +29,10 @@ source rankwalk-venv/bin/activate  # Linux/macOS
 # Install the package 
 pip install -e .
 ```
+
+## Longitudinal data
+
+Use [fit_rankwalk](README.md#choose-a-method) for the default Multi-View representation or pass `method="original"` for one view. The following examples use the original single-graph building blocks.
 
 ## Example Usage on Graphs
 

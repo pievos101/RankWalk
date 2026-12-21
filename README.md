@@ -1,11 +1,38 @@
-# RankWalk — completed evaluation results
+# RankWalk and Multi-View RankWalk
 
-This `results` branch contains the 9 November 2026 paper reproduction and expanded longitudinal benchmark. It starts from RankWalk commit `58a87af4fdcdd243425106622e0e4f46dcc1ba6a`; library implementation files are unchanged. The `main` branch is unchanged by this results publication. For installation, API details and the fast backend, see [README_IMPLEMENTATION.md](README_IMPLEMENTATION.md).
+**[Read the paper (PDF)](paper/RankWalk.pdf)** · **[Download the LaTeX ZIP](https://github.com/pievos101/RankWalk/raw/refs/heads/codex-results/paper/RankWalk-LaTeX.zip)** · [Source](paper/latex/RankWalk.tex) · [Paired results and reproduction](evaluation/multiview/README.md)
+
+This `codex-results` branch adds Multi-View RankWalk to *Contrastive Representation Learning of Longitudinal Disease Trajectories on Temporal Graphs*. Section 3 describes the extension. Tables 2 and 3 compare matched fits of the two methods. The original paper figures and benchmark table are retained separately.
+
+## Choose a method
+
+Install from this branch with `python -m pip install -e '.[fast]'`. Supply a long pandas DataFrame with columns `subject`, `time`, `outcome` (marker name) and `y` (measurement).
+
+```python
+from rankwalk import fit_rankwalk
+from sklearn.cluster import KMeans
+
+# Use grid=True for irregular visit times. For aligned visits, omit grid=True.
+features = fit_rankwalk(df, grid=True, backend="numba")  # default method="multiview"
+original = fit_rankwalk(df, method="original", grid=True, backend="numba")
+
+# Example downstream clustering. Each row is indexed by the subject ID.
+clusters = KMeans(n_clusters=3, n_init=100, random_state=42).fit_predict(features)
+assignments = features.index.to_frame(index=False).assign(cluster=clusters)
+```
+
+Multi-View fits one graph using marker levels and a second using within-subject deviations for neighbor selection. The two encoders use the same original node features and separate Jaccard walks. The subject embeddings are concatenated and standardized. With default mean pooling, the output has 96 columns, or 48 with `method="original"`. The first 48 columns already give the original representation under matched settings, so a separate fit is optional. The existing single-graph `train_gnn` API and original reproduction scripts remain available.
+
+Both methods use complete histories. In 300 paired simulations, Multi-View improved mean ARI in all six settings. The difference was small and uncertain for regular Simulation 2. In the four cohort-specific comparisons, concordance increased on AIDS and decreased on PBC2, HEART and PAQUID. These are retrospective associations. See [simulation scores](evaluation/multiview/results/simulation_summary.csv) and [clinical scores](evaluation/multiview/results/clinical_summary.csv). The manuscript uses R k-means and cohort-specific settings documented in the [reproduction guide](evaluation/multiview/README.md).
+
+## Original evaluation archive
+
+The following report and tables describe the 9 November 2026 evaluation of the original implementation at `58a87af`. The expanded benchmark predates Multi-View. See [README_IMPLEMENTATION.md](README_IMPLEMENTATION.md) for lower-level APIs and installation details.
 
 ## Downloads and report
 
 - [Compiled PDF report](evaluation/2026-11-09/RankWalk_Evaluation_Report.pdf)
-- [Download the full LaTeX package, including every plot and data table](https://github.com/pievos101/RankWalk/raw/refs/heads/results/evaluation/2026-11-09/RankWalk_LaTeX_Report.zip)
+- [Download the full LaTeX package, including every plot and data table](https://github.com/pievos101/RankWalk/raw/refs/heads/codex-results/evaluation/2026-11-09/RankWalk_LaTeX_Report.zip)
 - [Browse LaTeX source](evaluation/2026-11-09/report/report.tex), [plots](evaluation/2026-11-09/report/figures), and [consolidated CSV tables](evaluation/2026-11-09/report/data)
 - [Actual simulation and evaluation scripts](evaluation/2026-11-09/scripts)
 - [Per-run scalar results](evaluation/2026-11-09/per_run_scores)
@@ -111,7 +138,7 @@ VaDER native mixture and posterior-plus-k-means are **two readouts of the same f
 1. Clinical trajectories include full observed follow-up; clusters are ordered using observed outcomes (or evaluated with a fitted categorical Cox model in native PAQUID). **These are descriptive associations, not held-out or prospective predictive accuracy.** Time-only controls are especially strong on PROTHRO, RENAL, AIDS and HEART. A separate fixed-landmark, held-out design is needed for prognostic claims.
 2. Simulation 1 repository code redraws quadratic random effects per visit; the paper describes a subject-shared curve. Both are analyzed separately.
 3. Simulation 2 source preprocessing includes the unobserved simulator regime in competitor inputs. The main comparison removes it; source-input diagnostics are separately labeled in the report and CSVs.
-4. Source clinical cluster counts are 3 (PBC2/AIDS/PAQUID) or 2 (HEART), whereas the paper text describes 4. K=4 sensitivity results are included.
+4. Source clinical cluster counts are 3 (PBC2/AIDS/PAQUID) or 2 (HEART), whereas the initial manuscript described 4. K=4 sensitivity results are included.
 5. Source PAQUID treats an eventual subject status as visit-specific dementia status, assigning event time zero. The common extension corrects the endpoint using `agedem`; it also changes the readout from padded flattening to mean pooling. These are distinct analyses.
 6. Native clinical graph subspace randomness was not pre-seeded in NumPy; R clustering, Torch and the walk sampler were seeded. Saved outputs permit exact score replay; graph refits retain the documented reproducibility limitation.
 7. Concurrent wall times on four shared CPU cores and unequal training budgets are not isolated comparative speed evidence. The fast backend was active; no new controlled old-versus-fast speedup factor is claimed.

@@ -12,7 +12,8 @@ SIMILARITY_EDGE = 1
 def _robust_distance_matrix(
     X,
     n_subspaces=5,
-    subspace_ratio=0.7
+    subspace_ratio=0.7,
+    *, rng=None
 ):
 
     n, p = X.shape
@@ -28,7 +29,7 @@ def _robust_distance_matrix(
 
     for _ in range(n_subspaces):
 
-        feat_idx = np.random.choice(
+        feat_idx = (np.random if rng is None else rng).choice(
             p,
             size=subspace_size,
             replace=False
@@ -56,7 +57,8 @@ def build_temporal_graph(
     df,
     k_similarity=10,
     n_subspaces=5,
-    subspace_ratio=0.7
+    subspace_ratio=0.7,
+    *, rng=None
 ):
 
     df = df.copy()
@@ -180,7 +182,7 @@ def build_temporal_graph(
         dist_slice = _robust_distance_matrix(
             X_slice,
             n_subspaces=n_subspaces,
-            subspace_ratio=subspace_ratio
+            subspace_ratio=subspace_ratio, rng=rng
         )
 
         for i_local, i_global in enumerate(slice_idx):
@@ -217,7 +219,8 @@ def build_temporal_graph_grid(
     k_similarity=10,
     n_subspaces=5,
     subspace_ratio=0.7,
-    overlap=0.5   # NEW: window overlap (0.3–0.7 recommended)
+    overlap=0.5,
+    *, rng=None, verbose=True
 ):
 
     import numpy as np
@@ -241,6 +244,8 @@ def build_temporal_graph_grid(
     visit = 0
     start = t_min
 
+    if not 0 <= overlap < 1 or not np.isfinite(step) or step <= 0 or t_max + step == t_max or start + step == start:
+        raise ValueError("Grid requires a positive time range, advancing steps and 0 <= overlap < 1")
     while start <= t_max:
 
         end = start + window_size
@@ -370,7 +375,7 @@ def build_temporal_graph_grid(
         dist = _robust_distance_matrix(
             Xv,
             n_subspaces=n_subspaces,
-            subspace_ratio=subspace_ratio
+            subspace_ratio=subspace_ratio, rng=rng
         )
 
         for i_local, i_global in enumerate(idx):
@@ -386,8 +391,9 @@ def build_temporal_graph_grid(
                     visit=int(v)
                 )
 
-    print("nodes:", G.number_of_nodes())
-    print("edges:", G.number_of_edges())
+    if verbose:
+        print("nodes:", G.number_of_nodes())
+        print("edges:", G.number_of_edges())
 
     return G, wide
 
