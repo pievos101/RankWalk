@@ -6,6 +6,8 @@ suppressPackageStartupMessages({
 args <- commandArgs(TRUE)
 cohort <- match.arg(args[1], c("PBC2", "AIDS", "HEART", "PAQUID"))
 out <- args[2]
+# Optional OUP Table 2 check. Preserve the original single-fit workflow by default.
+repeat_dtw <- identical(args[3], "--dtw-repeats")
 dir.create(out, showWarnings = FALSE, recursive = TRUE)
 out <- normalizePath(out)
 archive <- "evaluation/2026-11-09"
@@ -56,10 +58,21 @@ record <- function(method, rep, group) {
     message(cohort, " ", method, " ", rep, " C=", round(value$concordance, 4))
 }
 target <- function(method, rep) file.path(out, sprintf("%s_%s_%02d.csv", cohort, method, rep))
-if (!file.exists(target("DTW", 1))) {
+if (repeat_dtw || !file.exists(target("DTW", 1))) {
     seqs <- lapply(ids, function(id) x[subject == id, , drop = FALSE])
     distances <- proxy::dist(seqs, method = function(a, b) dtw::dtw(a, b, distance.only = TRUE)$distance)
     stopifnot(attr(distances, "Size") == length(ids), all(is.finite(distances)))
+    if (repeat_dtw) {
+        # The distances and subject order are fixed. Check repeatability across seeds.
+        for (i in seq_len(10)) {
+            set.seed(30000 + i)
+            group <- cluster::pam(as.dist(distances), k = k)$clustering
+            if (i == 1L) first <- group
+            stopifnot(identical(group, first))
+            record("DTW", i, group)
+        }
+        quit(save = "no")
+    }
     record("DTW", 1, cluster::pam(as.dist(distances), k = k)$clustering)
 }
 traj <- aperm(array(x, c(length(grid), length(ids), ncol(x))), c(2, 1, 3))

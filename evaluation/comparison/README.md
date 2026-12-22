@@ -41,7 +41,21 @@ make -C paper
 
 The sequence methods use 32 equally spaced points on each cohort's absolute time axis, following [real_one.py](../2026-11-09/scripts/real_one.py). We interpolate linearly with constant boundary extension, average duplicate times and substitute the cohort marker mean for a wholly missing series. Each marker is standardized across the grid and subjects. RankWalk uses overlapping windows and fPCA uses sparse PACE. The observation schedule control uses summaries of distinct visit times alone.
 
-DTW uses partitioning around medoids once. For kml3d we use ten redrawings per fit. Each stochastic comparator uses seeds 30001 through 30010. The paired RankWalk seeds and model settings are listed in the [paired guide](../multiview/README.md).
+The original clinical table uses one deterministic DTW fit per cohort. For kml3d we use ten redrawings per fit. Each stochastic comparator uses seeds 30001 through 30010. The paired RankWalk seeds and model settings are listed in the [paired guide](../multiview/README.md).
+
+## DTW repeatability in the OUP edition
+
+[Table 2 of the OUP manuscript](../../paper/RankWalk-OUP.pdf#page=8) reports the mean and between-fit standard deviation of concordance for DTW. For each cohort we computed the DTW distance matrix once and ran partitioning around medoids ten times with seeds 30001 through 30010, holding patient order fixed. The script checks that all ten assignments are identical. Each fit reproduced the original concordance and log-rank statistic. A zero standard deviation here describes deterministic clustering on one cohort. It gives no estimate of uncertainty across patients.
+
+To reproduce the [40 aggregate DTW results](results/oup_dtw_repeats.csv), run the following from the repository root with the same R environment as above. The optional flag skips kml3d. Use a separate output directory to keep the original benchmark files unchanged.
+
+```sh
+export RGL_USE_NULL=TRUE OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+for cohort in PBC2 AIDS HEART PAQUID
+do
+  R --slave --vanilla -f evaluation/comparison/clinical.R --args "$cohort" build/oup-dtw --dtw-repeats
+done
+```
 
 ## Interpretation and missing fits
 
