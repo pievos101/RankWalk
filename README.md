@@ -6,6 +6,8 @@
 
 **[Read the paper (PDF)](paper/RankWalk.pdf)** · **[Download the LaTeX ZIP](https://github.com/pievos101/RankWalk/raw/refs/heads/rankwalk-v2/paper/RankWalk-LaTeX.zip)** · [Source](paper/latex/RankWalk.tex) · [Supplement](paper/latex/Supplement.tex) · [Results and reproduction](evaluation/comparison/README.md)
 
+**OUP format** · [Read the OUP paper (PDF)](paper/RankWalk-OUP.pdf) · [Download the OUP LaTeX ZIP](https://github.com/pievos101/RankWalk/raw/refs/heads/rankwalk-v2/paper/RankWalk-OUP-LaTeX.zip)
+
 [Run RankWalk on the PBC2 cohort](#quick-start-with-real-patient-data) · [Use your own cohort](#use-your-own-cohort)
 
 ## How RankWalk works
