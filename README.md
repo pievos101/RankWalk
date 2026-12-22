@@ -1,4 +1,8 @@
 # RankWalk
+
+> [!NOTE]
+> A newer version of RankWalk is available on the [`rankwalk-v2` branch](https://github.com/pievos101/RankWalk/tree/rankwalk-v2). It includes multi-view clustering for longitudinal disease trajectories and a [quick start with real patient data](https://github.com/pievos101/RankWalk/tree/rankwalk-v2#quick-start-with-real-patient-data).
+
 <p align="center">
 <img src="https://github.com/pievos101/RankWalk/blob/main/RankWalk_Logo.png" width="600">
 </p>
