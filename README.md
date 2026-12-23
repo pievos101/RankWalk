@@ -106,10 +106,10 @@ The default **RankWalk<sub>MV</sub>** uses both graphs and returns 96 features p
 
 **Simulations.** Across 300 paired datasets, RankWalk<sub>MV</sub> achieved a higher mean adjusted Rand index than RankWalk<sub>SV</sub> in each of six settings. With regular visits, RankWalk<sub>MV</sub> scored 0.990 in both the clean and noisy mean-curve settings. TS2Vec led the regular regime-switching comparison with 0.961 versus 0.918 for RankWalk<sub>MV</sub>.
 
-**Clinical cohorts.** Among marker-based methods, RankWalk<sub>MV</sub> had the highest mean C-index on AIDS, RankWalk<sub>SV</sub> on PBC2 and HEART, and kml3d on PAQUID. Visit timing alone scored higher than any marker-based method on AIDS and HEART.
+**Clinical cohorts.** Among marker-based methods, RankWalk<sub>MV</sub> had the highest mean C-index on AIDS, RankWalk<sub>SV</sub> on PBC2 and HEART, and kml3d on PAQUID.
 
 - [Table 1 simulation results](evaluation/comparison/results/simulation_summary.csv) · [Paired wins, losses and ties](evaluation/comparison/results/paired_wins.csv)
-- [Clinical results and timing control](evaluation/comparison/results/clinical_summary.csv) · [Additional paired analyses](evaluation/multiview/README.md)
+- [Clinical results](evaluation/comparison/results/clinical_summary.csv) · [Additional paired analyses](evaluation/multiview/README.md)
 - [Reproduce the paper, figures and tables](evaluation/comparison/README.md) · [Simulation equations and sampling schedules](paper/latex/Supplement.tex)
 
 ## Historical single-view evaluation

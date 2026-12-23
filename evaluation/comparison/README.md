@@ -1,6 +1,6 @@
 # Reproduce the RankWalk paper
 
-[Paper](../../paper/RankWalk-OUP.pdf) · [LaTeX ZIP](../../paper/RankWalk-OUP-LaTeX.zip) · [Simulation table](results/simulation_summary.csv) · [Clinical results and timing control](results/clinical_summary.csv) · [Paired counts](results/paired_wins.csv)
+[Paper](../../paper/RankWalk-OUP.pdf) · [LaTeX ZIP](../../paper/RankWalk-OUP-LaTeX.zip) · [Simulation table](results/simulation_summary.csv) · [Clinical results](results/clinical_summary.csv) · [Paired counts](results/paired_wins.csv)
 
 Run the commands below from the repository root on `rankwalk-v2`. The paper calls the two-graph default **RankWalk<sub>MV</sub>** and the original graph **RankWalk<sub>SV</sub>**. In the earlier evaluation archive the name RankWalk means RankWalk<sub>SV</sub>. The consolidated CSVs use `RankWalk_MV` and `RankWalk_SV`.
 
@@ -13,7 +13,7 @@ make -C paper figures
 make -C paper
 ```
 
-[compare.py](compare.py) checks the expected method, setting and replicate keys, cohort sizes, event counts and requested cluster counts. It writes the score tables and the two LaTeX row files. Table 2 shows the seven marker-based methods. The visit schedule control remains in the clinical CSV files and the discussion. The DTW row uses the ten [repeat fits](results/oup_dtw_repeats.csv) described below. [plots.R](plots.R) uses ggplot2 for all statistical panels. [architecture.py](architecture.py) draws Figure 1 as a vector schematic. The schematic uses illustrative trajectories with selected edges. The empirical trajectory panels show replicate 1, with the first five subjects per group in gray and all subjects included in group means.
+[compare.py](compare.py) checks the expected method, setting and replicate keys, cohort sizes, event counts and requested cluster counts. It writes the score tables and the two LaTeX row files. Table 2 shows the seven marker-based methods. The clinical CSV files also retain the separate timing analysis for reproducibility. The DTW row uses the ten [repeat fits](results/oup_dtw_repeats.csv) described below. [plots.R](plots.R) uses ggplot2 for all statistical panels. [architecture.py](architecture.py) draws Figure 1 as a vector schematic. The schematic uses illustrative trajectories with selected edges. The empirical trajectory panels show replicate 1, with the first five subjects per group in gray and all subjects included in group means.
 
 ## Source of each result
 
