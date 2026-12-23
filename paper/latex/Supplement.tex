@@ -1,5 +1,5 @@
 \section*{Supplementary Material}
-\section{Details on Simulated Longitudinal Data}
+\section{Generation of Simulated Longitudinal Data}
 
 \subsection{Simulation 1. Multivariate longitudinal trajectories}
 \label{sec:sim1_appendix}
@@ -55,7 +55,7 @@ $h$ & Group 1 & Group 2 & Group 3 & Group 4 \\
 3 & $a$ & $a$ & $0.2t$ & $0.2t$ \\
 4 & $t-1$ & $t-1$ & $t-1$ & $10+2t-0.2t^2$ \\
 5 & $b$ & $b$ & $b$ & $b$ \\
-\bottomrule
+\botrule
 \end{tabular*}
 \end{table}
 
@@ -64,7 +64,7 @@ $h$ & Group 1 & Group 2 & Group 3 & Group 4 \\
 \includegraphics[width=\linewidth]{Figures/S1_clean_means.pdf}
 \caption{Simulation~1. Individual trajectories for five subjects per group (gray) and empirical means for all 50 subjects per group (color) in the first regular clean dataset. Panels correspond to the five outcomes.}
 \label{fig:sim1}
-\Description{Groups differ most in the first two outcomes, while the mean trajectories overlap for the fifth outcome.}
+% Figure description: Groups differ most in the first two outcomes, while the mean trajectories overlap for the fifth outcome.
 \end{figure}
 
 \subsection{Simulation 2. Nonlinear regime-switching dynamics}
@@ -298,37 +298,5 @@ representing a relapsing-remitting dynamic pattern.
 \includegraphics[width=\linewidth]{Figures/S2_regular_means.pdf}
 \caption{Simulation~2. Individual trajectories for five subjects per group (gray) and empirical group means (color) for each of the five outcomes in the first regular dataset.}
 \label{fig:sim2}
-\Description{The five panels show differences in outcome levels and longitudinal variation between simulated groups.}
+% Figure description: The five panels show differences in outcome levels and longitudinal variation between simulated groups.
 \end{figure}
-
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=.465\linewidth]{Figures/S1_clean.pdf}\hspace{.02\linewidth}
-\includegraphics[width=.465\linewidth]{Figures/S1_clean_heatmap.pdf}
-\caption{Simulation~1 with regular visits and equal marker effect variances. Left, ARI across 50 datasets. Right, the fraction of non-tied datasets on which the column method exceeded the row method. \rwMV{} tied \rwSV{} twice and won the other 48 comparisons.}
-\label{fig:sim1_results}
-\Description{The multi-view variant has the highest mean adjusted Rand index in the clean setting.}
-\end{figure*}
-
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=.465\linewidth]{Figures/S1_sampling.pdf}\hspace{.02\linewidth}
-\includegraphics[width=.465\linewidth]{Figures/S2_sampling.pdf}
-\caption{Regular and irregular observation times in Simulation~1 (left) and Simulation~2 (right). The shared curve design in Simulation~1 retains the same random quadratic coefficients across the ten regular visits of each subject. Each row represents 50 datasets.}
-\label{fig:sampling}
-\Description{The multi-view variant attains a higher mean ARI than the single-view variant in both irregular settings. The largest difference occurs under the shared curve design.}
-\end{figure*}
-
-\section{Details on Real-World Data}
-\label{sec:application_appendix}
-\paragraph{PBC2.}
-We analyzed 312 patients with primary biliary cirrhosis from a Mayo Clinic study (140 deaths). We transformed albumin, alkaline phosphatase, serum bilirubin and SGOT using $\log(1+x)$.
-
-\paragraph{AIDS.}
-The AIDS dataset contains longitudinal CD4 cell counts from HIV-infected individuals monitored in a clinical study. We used 1,405 measurements from 467 patients, of whom 188 died during follow-up.
-
-\paragraph{HEART.}
-The HEART dataset describes 256 patients monitored following aortic valve replacement surgery, with 54 deaths. The longitudinal markers were log left ventricular mass index, ejection fraction and log valve gradient. Subjects differed in the number and timing of follow-up measurements.
-
-\paragraph{PAQUID.}
-The PAQUID cohort was initiated to characterize changes in cognitive and functional status in older adults in France. We included participants with more than three visits and used MMSE, CES-D, BVRT and IST scores. Follow-up was measured from the first observed age to the age at dementia onset or censoring (\texttt{agedem}). Restricting the analysis to complete endpoint information and positive follow-up yielded 288 participants and 103 dementia events.

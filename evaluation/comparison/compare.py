@@ -1,6 +1,7 @@
 """Combine archived observed-marker runs and new clinical scores, keyed by replicate."""
 import argparse
 import csv
+from math import isclose
 from pathlib import Path
 from statistics import mean, stdev
 
@@ -132,10 +133,24 @@ def tables(sim, clin):
             n, mu, sd = sims[s, m]
             row.append(cell(mu, sd, mu == max(sims[s, a][1] for a in METHODS)))
         simrows.append(row)
-    for m in CLINICAL:
+    # The archive keeps the timing control and one DTW score per cohort.
+    # Table 2 presents marker-based methods and uses the ten verified DTW fits.
+    repeats = read(OUT / "oup_dtw_repeats.csv")
+    assert len(repeats) == 10 * len(COHORTS)
+    dtw_sd = {}
+    for cohort in COHORTS:
+        fits = [r for r in repeats if r["cohort"] == cohort and r["method"] == "DTW"]
+        assert sorted(int(r["replicate"]) for r in fits) == list(range(1, 11))
+        c, chi = clin[cohort, "DTW", 1]
+        for r in fits:
+            assert isclose(float(r["C_index"]), c) and isclose(float(r["logrank_chisq"]), chi)
+        dtw_sd[cohort] = stdev(float(r["C_index"]) for r in fits)
+    for m in METHODS:
         row = [label(m)]
         for s in COHORTS:
             n, mu, sd, chi, _, valid = clinical[s, m]
+            if m == "DTW":
+                sd = dtw_sd[s]
             row += [cell(mu, sd, mu == max(clinical[s, a][1] for a in METHODS)), f"{chi:.1f}"]
         clinrows.append(row)
     tex("simulation_rows.tex", simrows)

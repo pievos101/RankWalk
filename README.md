@@ -4,9 +4,7 @@
 
 *RankWalk: Graph Contrastive Learning for Clustering Longitudinal Disease Trajectories*
 
-**[Read the paper (PDF)](paper/RankWalk.pdf)** · **[Download the LaTeX ZIP](https://github.com/pievos101/RankWalk/raw/refs/heads/rankwalk-v2/paper/RankWalk-LaTeX.zip)** · [Source](paper/latex/RankWalk.tex) · [Supplement](paper/latex/Supplement.tex) · [Results and reproduction](evaluation/comparison/README.md)
-
-**OUP format** · [Read the OUP paper (PDF)](paper/RankWalk-OUP.pdf) · [Download the OUP LaTeX ZIP](https://github.com/pievos101/RankWalk/raw/refs/heads/rankwalk-v2/paper/RankWalk-OUP-LaTeX.zip)
+**[Read the OUP paper (PDF)](paper/RankWalk-OUP.pdf)** · **[Download the LaTeX ZIP](https://github.com/pievos101/RankWalk/raw/refs/heads/rankwalk-v2/paper/RankWalk-OUP-LaTeX.zip)** · [Source](paper/latex/RankWalk-OUP.tex) · [Supplement](paper/latex/Supplement.tex) · [Results and reproduction](evaluation/comparison/README.md)
 
 [Run RankWalk on the PBC2 cohort](#quick-start-with-real-patient-data) · [Use your own cohort](#use-your-own-cohort)
 
@@ -111,7 +109,7 @@ The default **RankWalk<sub>MV</sub>** uses both graphs and returns 96 features p
 **Clinical cohorts.** Among marker-based methods, RankWalk<sub>MV</sub> had the highest mean C-index on AIDS, RankWalk<sub>SV</sub> on PBC2 and HEART, and kml3d on PAQUID. Visit timing alone scored higher than any marker-based method on AIDS and HEART.
 
 - [Table 1 simulation results](evaluation/comparison/results/simulation_summary.csv) · [Paired wins, losses and ties](evaluation/comparison/results/paired_wins.csv)
-- [Table 2 clinical results](evaluation/comparison/results/clinical_summary.csv) · [Additional paired analyses](evaluation/multiview/README.md)
+- [Clinical results and timing control](evaluation/comparison/results/clinical_summary.csv) · [Additional paired analyses](evaluation/multiview/README.md)
 - [Reproduce the paper, figures and tables](evaluation/comparison/README.md) · [Simulation equations and sampling schedules](paper/latex/Supplement.tex)
 
 ## Historical single-view evaluation

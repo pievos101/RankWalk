@@ -1,50 +1,27 @@
 %%
-%% This is file `sigconf.tex',
-%% generated with the docstrip utility.
+%% Copyright 2026 Oxford University Press
 %%
-%% The original source files were:
+%% This file is part of the 'oup-authoring-template Bundle'.
+%% ---------------------------------------------
 %%
-%% samples.dtx  (with options: `all,proceedings,sigconf')
+%% It may be distributed under the conditions of the LaTeX Project Public
+%% License, either version 1.3 of this license or (at your option) any
+%% later version.  The latest version of this license is in
+%%    https://www.latex-project.org/lppl.txt
+%% and version 1.2 or later is part of all distributions of LaTeX
+%% version 1999/12/01 or later.
 %%
-%% IMPORTANT NOTICE:
+%% The list of all files belonging to the 'oup-authoring-template Bundle' is
+%% given in the file `manifest.txt'.
 %%
-%% For the copyright see the source file.
+%% Template article for Oxford University Press's document class `oup-authoring-template'
+%% with bibliographic references
 %%
-%% Any modified versions of this file must be renamed
-%% with new filenames distinct from sigconf.tex.
-%%
-%% For distribution of the original source see the terms
-%% for copying and modification in the file samples.dtx.
-%%
-%% This generated file may be distributed as long as the
-%% original source files, as listed above, are part of the
-%% same distribution. (The sources need not necessarily be
-%% in the same archive or directory.)
-%%
-%%
-%% Commands for TeXCount
-%TC:macro \cite [option:text,text]
-%TC:macro \citep [option:text,text]
-%TC:macro \citet [option:text,text]
-%TC:envir table 0 1
-%TC:envir table* 0 1
-%TC:envir tabular [ignore] word
-%TC:envir displaymath 0 word
-%TC:envir math 0 word
-%TC:envir comment 0 0
-%%
-%% The first command in your LaTeX source must be the \documentclass
-%% command.
-%%
-%% For submission and review of your manuscript please change the
-%% command to \documentclass[manuscript, screen, review]{acmart}.
-%%
-% Author manuscript. No conference publication details have been assigned.
-\documentclass[sigconf,nonacm,balance=false]{acmart}
-\IfFileExists{libertine.sty}{}{\usepackage{lmodern}}
-\settopmatter{printacmref=false,printfolios=true}
-\usepackage{comment}
-\usepackage{balance}
+
+%%%CONTEMPORARY%%%
+\documentclass[unnumsec,webpdf,contemporary,large]{oup-authoring-template}
+% RankWalk manuscript adapted to the OUP General Template.
+\newcommand{\societylogo}{}
 \ifdefined\pdfsuppresswarningpagegroup\pdfsuppresswarningpagegroup=1\fi
 \newcommand{\rwMV}{RankWalk\textsubscript{MV}}
 \newcommand{\rwSV}{RankWalk\textsubscript{SV}}
@@ -52,177 +29,35 @@
 \newcommand{\TableRows}[1]{\@@input #1.tex }
 \makeatother
 
-%%
-%% end of the preamble, start of the body of the document source.
-\begin{document}
-
-\setlength{\parindent}{0pt}
-%%
-%% The "title" command has an optional parameter,
-%% allowing the author to define a "short title" to be used in page headers.
-\title{RankWalk: Graph Contrastive Learning for Clustering Longitudinal Disease Trajectories}
-
-%%
-%% The "author" command and its associated commands are used to define
-%% the authors and their affiliations.
-%% Of note is the shared affiliation of the first two authors, and the
-%% "authornote" and "authornotemark" commands
-%% used to denote shared contribution to the research.
-%\author{Bastian Pfeifer}
-%\authornote{Both authors contributed equally to this research.}
-%\email{trovato@corporation.com}
-%\orcid{1234-5678-9012}
-\author{Bastian Pfeifer}
-\correspondingauthor
-
-\email{bastian.pfeifer@medunigraz.at}
-\affiliation{%
-  \institution{Institute for Medical Informatics, Statistics and Documentation \\ Medical University Graz}
-  \city{Graz}
-  %\state{}
-  \country{Austria}
+\hypersetup{
+  pdftitle={RankWalk: Graph Contrastive Learning for Clustering Longitudinal Disease Trajectories},
+  pdfauthor={Bastian Pfeifer},
+  pdfsubject={Clustering longitudinal disease trajectories},
+  pdfkeywords={longitudinal data, disease trajectories, graph contrastive learning, multi-view clustering},
+  bookmarksdepth=3
 }
 
-%\author{Lars Th{\o}rv{\"a}ld}
-%\affiliation{%
-%  \institution{The Th{\o}rv{\"a}ld Group}
-%  \city{Hekla}
-%  \country{Iceland}}
-%\email{larst@affiliation.org}
+\begin{document}
+% No journal, volume, issue, DOI or editorial dates have been assigned.
+\journaltitle{Author manuscript}
+\DOI{}
+\copyrightyear{2026}
+\pubyear{2026}
+\vol{--}
+\issue{--}
+\access{}
+\appnotes{Research article}
+\firstpage{1}
 
-%\author{Valerie B\'eranger}
-%\affiliation{%
-%  \institution{Inria Paris-Rocquencourt}
-%  \city{Rocquencourt}
-%  \country{France}
-%}
+\title[RankWalk]{RankWalk: Graph Contrastive Learning for Clustering Longitudinal Disease Trajectories}
+\author[1,$\ast$]{Bastian Pfeifer}
+\address[1]{\orgdiv{Institute for Medical Informatics, Statistics and Documentation}, \orgname{Medical University Graz}, \orgaddress{Graz, \country{Austria}}}
+\corresp[$\ast$]{Corresponding author. \href{mailto:bastian.pfeifer@medunigraz.at}{bastian.pfeifer@medunigraz.at}}
 
-%\author{Aparna Patel}
-%\affiliation{%
-% \institution{Rajiv Gandhi University}
-% \city{Doimukh}
-% \state{Arunachal Pradesh}
-% \country{India}}
-
-%\author{Huifen Chan}
-%\affiliation{%
-%  \institution{Tsinghua University}
-%  \city{Haidian Qu}
-%  \state{Beijing Shi}
-%  \country{China}}
-
-%\author{Charles Palmer}
-%\affiliation{%
-%  \institution{Palmer Research Laboratories}
-%  \city{San Antonio}
-%  \state{Texas}
-%  \country{USA}}
-%\email{cpalmer@prl.com}
-
-%\author{John Smith}
-%\affiliation{%
-%  \institution{The Th{\o}rv{\"a}ld Group}
-%  \city{Hekla}
-%  \country{Iceland}}
-%\email{jsmith@affiliation.org}
-
-%\author{Julius P. Kumquat}
-%\correspondingauthor
-%\affiliation{%
-%  \institution{The Kumquat Consortium}
-%  \city{New York}
-%  \country{USA}}
-%\email{jpkumquat@consortium.net}
-
-%%
-%% By default, the full list of authors will be used in the page
-%% headers. Often, this list is too long, and will overlap
-%% other information printed in the page headers. This command allows
-%% the author to define a more concise list
-%% of authors' names for this purpose.
-\renewcommand{\shortauthors}{Bastian Pfeifer}
-
-%%
-%% The abstract is a short summary of the work to be presented in the
-%% article.
-\begin{abstract}
-Understanding disease trajectories from longitudinal clinical data remains challenging due to complex temporal dynamics and heterogeneous patient cohorts. Here, we present RankWalk, a multi-view graph contrastive learning framework for clustering patients by disease state and relative trajectory shape. In two temporal graphs, nodes represent patient visits and temporal edges connect consecutive visits within each patient. Across patients, one graph links visits with similar biomarker levels, while the other links visits with similar deviations from each patient's own mean. Jaccard-biased random walks guide contrastive learning in each graph. We combine the resulting patient representations for clustering. In simulations with regular visits, RankWalk achieved mean adjusted Rand indices of 0.990 for group-specific mean curves and 0.918 for nonlinear regime switching. In four clinical cohorts, associations between cluster membership and survival varied with the population and visit schedule.
-
-\end{abstract}
-
-\begin{comment}
-%%
-%% The code below is generated by the tool at http://dl.acm.org/ccs.cfm.
-%% Please copy and paste the code instead of the example below.
-%%
-\begin{CCSXML}
-<ccs2012>
- <concept>
-  <concept_id>00000000.0000000.0000000</concept_id>
-  <concept_desc>Do Not Use This Code, Generate the Correct Terms for Your Paper</concept_desc>
-  <concept_significance>500</concept_significance>
- </concept>
- <concept>
-  <concept_id>00000000.00000000.00000000</concept_id>
-  <concept_desc>Do Not Use This Code, Generate the Correct Terms for Your Paper</concept_desc>
-  <concept_significance>300</concept_significance>
- </concept>
- <concept>
-  <concept_id>00000000.00000000.00000000</concept_id>
-  <concept_desc>Do Not Use This Code, Generate the Correct Terms for Your Paper</concept_desc>
-  <concept_significance>100</concept_significance>
- </concept>
- <concept>
-  <concept_id>00000000.00000000.00000000</concept_id>
-  <concept_desc>Do Not Use This Code, Generate the Correct Terms for Your Paper</concept_desc>
-  <concept_significance>100</concept_significance>
- </concept>
-</ccs2012>
-\end{CCSXML}
-
-\ccsdesc[500]{Do Not Use This Code~Generate the Correct Terms for Your Paper}
-\ccsdesc[300]{Do Not Use This Code~Generate the Correct Terms for Your Paper}
-\ccsdesc{Do Not Use This Code~Generate the Correct Terms for Your Paper}
-\ccsdesc[100]{Do Not Use This Code~Generate the Correct Terms for Your Paper}
-\end{comment}
-
-\begin{CCSXML}
-<ccs2012>
-<concept>
-<concept_id>10010147.10010178</concept_id>
-<concept_desc>Computing methodologies~Artificial intelligence</concept_desc>
-<concept_significance>500</concept_significance>
-</concept>
-<concept>
-<concept_id>10010147.10010257</concept_id>
-<concept_desc>Computing methodologies~Machine learning</concept_desc>
-<concept_significance>500</concept_significance>
-</concept>
-<concept>
-<concept_id>10010405.10010444</concept_id>
-<concept_desc>Applied computing~Life and medical sciences</concept_desc>
-<concept_significance>500</concept_significance>
-</concept>
-</ccs2012>
-\end{CCSXML}
-
-\ccsdesc[500]{Computing methodologies~Artificial intelligence}
-\ccsdesc[500]{Computing methodologies~Machine learning}
-\ccsdesc[500]{Applied computing~Life and medical sciences}
-
-%% A "teaser" image appears between the author and affiliation
-%% information and the body of the document, and typically spans the
-%% page.
-%\begin{teaserfigure}
-% \includegraphics[width=\textwidth]{sampleteaser}
-%  \caption{Seattle Mariners at Spring Training, 2010.}
-%  \Description{Enjoying the baseball game from the third-base
-%  seats. Ichiro Suzuki preparing to bat.}
-%  \label{fig:teaser}
-%\end{teaserfigure}
+\abstract{Understanding disease trajectories from longitudinal clinical data remains challenging due to complex temporal dynamics and heterogeneous patient cohorts. Here, we present RankWalk, a multi-view graph contrastive learning framework for clustering patients by disease state and relative trajectory shape. In two temporal graphs, nodes represent patient visits and temporal edges connect consecutive visits within each patient. Across patients, one graph links visits with similar biomarker levels, while the other links visits with similar deviations from each patient's own mean. Jaccard-biased random walks guide contrastive learning in each graph. We combine the resulting patient representations for clustering. In simulations with regular visits, RankWalk achieved mean adjusted Rand indices of 0.990 for group-specific mean curves and 0.918 for nonlinear regime switching. In four clinical cohorts, associations between cluster membership and survival varied with the population and visit schedule.}
+\keywords{longitudinal data, disease trajectories, graph contrastive learning, multi-view clustering}
 
 \maketitle
-
 
 \section{Introduction}
 Longitudinal data arise naturally in numerous application domains, including medicine, biology, epidemiology, and the social sciences, where repeated measurements are collected from the same individuals over time \cite{schussler2019longitudinal, vasaikar2023comprehensive}. A fundamental objective in longitudinal data analysis is to identify groups of subjects with similar temporal behavior, enabling patient stratification, disease subtyping, and a better understanding of underlying progression patterns.
@@ -235,7 +70,7 @@ We therefore construct two temporal graphs on the same observations. Both connec
 
 We use anchor-guided random walks and a weighted contrastive objective to learn node representations separately on the two graphs. The resulting subject representations are combined prior to clustering. We evaluate the proposed framework in two complementary simulation studies and four real-world longitudinal biomedical datasets. In the comparisons below, \rwMV{} denotes the proposed method. We use \rwSV{} for the single-view ablation that retains only the marker-level graph.
 
-The remainder of this manuscript is organized as follows. Section~\ref{sec:related_work} gives an overview of related work. Section~\ref{sec:proposed_method} introduces the proposed RankWalk framework, including the longitudinal graph construction and graph contrastive learning strategy. Section~\ref{sec:evaluation_strategy} describes the experimental setup and benchmark datasets. Section~\ref{sec:results} presents the simulation studies and real-world benchmark results. Finally, Section~\ref{sec:conclusion} concludes the paper and outlines directions for future research.
+The remainder of this manuscript is organized as follows. We review \hyperref[sec:related_work]{related work} and introduce the \hyperref[sec:proposed_method]{RankWalk framework}, including the longitudinal graph construction and graph contrastive learning strategy. We then describe the \hyperref[sec:evaluation_strategy]{experimental setup and benchmark datasets} and present the \hyperref[sec:results]{simulation and clinical results}. The \hyperref[sec:conclusion]{conclusion} outlines directions for future research.
 
 \section{Related Work}
 \label{sec:related_work}
@@ -255,7 +90,7 @@ RankWalk combines temporal dependencies within subjects and structural similarit
 \includegraphics[width=\linewidth]{Figures/architecture.pdf}
 \caption{RankWalk (\rwMV{}) and its single-view ablation (\rwSV{}). Each color identifies a subject. Horizontal edges connect consecutive visits and dashed edges indicate selected similarities. At the circled visit, the green and orange subjects have similar marker levels, whereas the green and blue subjects show the same changes over time. Arrows trace possible walks from this visit. \rwMV{} combines both representations before clustering. \rwSV{} uses the upper graph alone.}
 \label{fig:cover_letter}
-\Description{Two graphs share the same visits. The anchor connects to different subjects according to marker levels and deviations. The single-view method uses the first feature block. The multi-view method combines both blocks.}
+% Figure description: Two graphs share the same visits. The anchor connects to different subjects according to marker levels and deviations. The single-view method uses the first feature block. The multi-view method combines both blocks.
 \end{figure*}
 
 \subsection{Problem Formulation}
@@ -598,20 +433,40 @@ We generated 50 datasets per setting, each comprising 200 subjects in four equal
 
 For both variants we used five neighbors, 100 epochs, 20 walk steps and $K=10$ retained nodes per anchor. We used 50 starts for $k$-means on both graph representations and 25 for fPCA and TS2Vec. The regular design includes standardized time in the node matrix and again as an explicit time coordinate. For irregular designs, we used windows of one fifth of the observation range with 50\% overlap and interpolated node embeddings onto ten equally spaced times over the observed range without adding a time coordinate.
 
-\paragraph{Simulation 1.}
-Following Zhou et al.~\cite{zhou2023clustermld}, we generated five correlated longitudinal outcomes. The first four markers differed in their mean trajectories across groups. The fifth marker followed the same mean trajectory in all groups. We considered a clean setting with equal marker effect variances and a noisy setting in which the variance of one randomly selected marker varied across datasets. We also examined irregular visits and a design in which each subject retained the same random quadratic curve across visits.
+\paragraph{Simulation 1. Group-specific mean trajectories.}
+Following Zhou et al.~\cite{zhou2023clustermld}, we generated five correlated longitudinal outcomes. The first four markers differed across groups in level, shape or both. Consider the mean of the first marker at ten regular visits. In group~1 it rose from 7.4 to a peak near 27 and then fell to 20. In group~2 it declined throughout follow-up. In groups~3 and~4 it remained constant at 0 and 20, respectively. At the final visit, groups~1 and~4 therefore had the same mean despite their different histories. Conversely, groups~3 and~4 had the same flat shape but differed in level. The fifth marker followed the same mean curve in all four groups.
 
-\paragraph{Simulation 2.}
-We generated five outcomes from a nonlinear regime-switching process. The groups differed in their average response levels and their probabilities of moving between three latent states. Transient shocks introduced abrupt changes that decayed over time. We considered both regular and irregular observation schedules. The complete models, parameter values and sampling schemes are given in Supplementary Sections~\ref{sec:sim1_appendix} and~\ref{sec:sim2_appendix}.
+We added subject-specific marker offsets, visit-to-visit variation and measurement error. In the clean setting, the offsets had the same standard deviation for all markers. In the noisy setting, we varied the standard deviation of one randomly chosen marker across datasets and reduced it for the other four. Both settings included a random quadratic component whose coefficients were redrawn at each visit. In a separate sensitivity analysis, we retained one set of coefficients per subject across all visits. This allowed individual differences in slope and curvature to persist.
+
+\paragraph{Simulation 2. Nonlinear regime switching.}
+We generated five outcomes for subjects who could move among three latent states at successive visits. Each subject belonged to one of four fixed groups. The group determined both the expected marker levels in each state and the probabilities of switching states. In the first three groups, marker effects were centered at $-5$, $-1$ and $3$, respectively, in all three states. In group~4 the center depended on the state and could shift between $-6$, $0$ and $6$. Thus, two subjects in group~4 could follow quite different paths, depending on when and how often they switched states. Each measurement also depended nonlinearly on the preceding marker values. Occasional shocks produced abrupt changes that decayed over time. The clustering task was to recover each subject's group from the observed trajectory, even when the subject changed states.
+
+\paragraph{Visit schedules.}
+The regular designs used ten equally spaced visits. In the irregular version of Simulation~1, each subject had a baseline visit and three to eleven randomly timed follow-up visits. In Simulation~2, we drew exponential waiting times between visits and kept visits within the observation period. If fewer than five visits fell within that period, we assigned eight evenly spaced visits. The Supplementary Material gives the generating equations, parameter values and example trajectories for \hyperref[sec:sim1_appendix]{Simulation~1} and \hyperref[sec:sim2_appendix]{Simulation~2}.
 
 \subsection{Real-World Longitudinal Datasets}
-We considered four longitudinal biomedical datasets covering chronic liver disease (PBC2), HIV infection (AIDS), postoperative cardiac monitoring (HEART) and cognitive aging (PAQUID). Details on the markers and endpoints are provided in Supplementary Section~\ref{sec:application_appendix}. Within each dataset, all methods used the same subjects and follow-up definition. We requested three clusters, except for HEART where we requested two.
+Within each cohort, all methods used the same subjects and follow-up definition. We requested three clusters for PBC2, AIDS and PAQUID and two for HEART.
 
-Both variants used the same window width as in the irregular simulations. For PBC2 and AIDS we used five neighbors and 50\% overlap. For HEART and PAQUID we used ten neighbors and 80\% overlap. We averaged visit embeddings for PBC2, AIDS and HEART, including standardized time as a node feature. For PAQUID, we concatenated the embeddings in chronological order with zero padding and omitted the time feature. We used the simulation training settings for PBC2. For AIDS we used 200 epochs, 15 walk steps and $K=5$. For HEART and PAQUID we used 100 epochs, five steps and $K=5$. We used 100 starts for all clinical $k$-means fits on the graph embeddings, fPCA scores and TS2Vec representations.
+\paragraph{PBC2.}
+We analyzed 312 patients with primary biliary cholangitis from a Mayo Clinic study (140 deaths). We transformed albumin, alkaline phosphatase, serum bilirubin and aspartate aminotransferase (SGOT) using $\log(1+x)$.
 
-For DTW, kml3d, TS2Vec and VaDER, we linearly interpolated each marker on 32 equally spaced points spanning the cohort's observation period, retaining boundary values beyond each subject's observed range. Entirely unobserved markers were replaced by the corresponding cohort mean. Each marker was subsequently standardized across subjects and grid points. We included a control using only the number of distinct visits and the minimum, maximum, mean, standard deviation and range of observation times.
+\paragraph{AIDS.}
+We analyzed 1,405 longitudinal CD4 cell counts from 467 people living with HIV. During follow-up, 188 participants died.
 
-To compute concordance, we ordered clusters by mean observed follow-up, assigning higher risk to clusters with shorter follow-up. Both the ordering and the evaluation used the same participants. We computed the log-rank statistic directly from the cluster assignments. The endpoints were excluded from representation learning and clustering. We combined paired graph fits with benchmark results from the same archived datasets, adding clinical runs of DTW and kml3d.
+\paragraph{HEART.}
+We analyzed 256 patients after aortic valve replacement. During follow-up, 54 patients died. The longitudinal markers were log left ventricular mass index, ejection fraction and log valve gradient. Subjects differed in the number and timing of follow-up measurements.
+
+\paragraph{PAQUID.}
+The PAQUID cohort followed cognitive and functional changes in older adults in France. We included participants with more than three visits. We used scores for global cognition (MMSE), depressive symptoms (CES-D), visual memory (BVRT) and verbal fluency (IST). Follow-up was measured from the first observed age to the age at dementia onset or censoring (\texttt{agedem}). Restricting the analysis to complete endpoint information and positive follow-up yielded 288 participants and 103 dementia events.
+
+\subsection{Clinical Analysis}
+Both RankWalk variants used the same window width as in the irregular simulations. For PBC2 and AIDS we used five neighbors and 50\% overlap. For HEART and PAQUID we used ten neighbors and 80\% overlap. We averaged visit embeddings for PBC2, AIDS and HEART, including standardized time as a node feature. For PAQUID, we concatenated the embeddings in chronological order with zero padding and omitted the time feature. We used the simulation training settings for PBC2. For AIDS we used 200 epochs, 15 walk steps and $K=5$. For HEART and PAQUID we used 100 epochs, five steps and $K=5$. We used 100 starts for all clinical $k$-means fits on the graph embeddings, fPCA scores and TS2Vec representations.
+
+For DTW, kml3d, TS2Vec and VaDER, we linearly interpolated each marker on 32 equally spaced points spanning the cohort's observation period, retaining boundary values beyond each subject's observed range. If a subject had no measurements of a marker, we used its cohort mean at all grid points. Each marker was subsequently standardized across subjects and grid points. To assess how much information the observation schedule alone provided, we included a control using only the number of distinct visits and the minimum, maximum, mean, standard deviation and range of observation times.
+
+To compute concordance, we ordered clusters by mean observed follow-up, assigning higher risk to clusters with shorter follow-up. Both the ordering and the evaluation used the same participants. We computed the log-rank statistic directly from the cluster assignments. The endpoints were excluded from representation learning and clustering.
+
+We repeated the paired comparison of the two graph representations 20 times for PBC2, AIDS and HEART and 30 times for PAQUID. We ran the other methods ten times per cohort. For DTW, we computed the distance matrix once per cohort and repeated partitioning around medoids with ten different seeds. In contrast to the simulations, where each replicate represented a newly generated dataset, all fits for a given clinical cohort used the same patients.
 
 \section{Results and Discussion}
 \label{sec:results}
@@ -620,17 +475,26 @@ To compute concordance, we ordered clusters by mean observed follow-up, assignin
 \centering
 \caption{Recovery of the four simulated groups under regular sampling. Entries are mean ARI $\pm$ standard deviation over 50 datasets, except for VaDER in Simulation~2 (49 successful fits). Bold values indicate the highest mean in each column.}
 \label{tab:simulation}
-\begin{tabular*}{.93\textwidth}{@{\extracolsep{\fill}}lccc@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccc@{}}
 \toprule
 Method & Simulation 1 (clean) & Simulation 1 (noisy) & Simulation 2 \\
 \midrule
 \TableRows{simulation_rows}
-\bottomrule
+\botrule
 \end{tabular*}
 \end{table*}
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.49\linewidth]{Figures/S1_clean.pdf}\hfill
+\includegraphics[width=.49\linewidth]{Figures/S1_clean_heatmap.pdf}
+\caption{Simulation~1 with regular visits and equal marker effect variances. Left, ARI across 50 datasets. Right, the fraction of non-tied datasets on which the column method exceeded the row method. \rwMV{} tied \rwSV{} twice and won the other 48 comparisons.}
+\label{fig:sim1_results}
+% Figure description: The multi-view variant has the highest mean adjusted Rand index in the clean setting.
+\end{figure*}
+
 \subsection{Multivariate Longitudinal Trajectories}
-In Simulation~1, \rwMV{} attained a mean ARI of 0.990 under both regular measurement designs (Table~\ref{tab:simulation}). In the clean setting, the corresponding means for \rwSV{} and fPCA were 0.924 and 0.913, respectively. The comparatively high accuracy of fPCA is consistent with the smooth cluster-specific mean functions. \rwMV{} improved upon \rwSV{} in 48 of the 50 datasets and tied in the remaining two (Supplementary Figure~\ref{fig:sim1_results}).
+In Simulation~1, \rwMV{} attained a mean ARI of 0.990 under both regular measurement designs (Table~\ref{tab:simulation}). In the clean setting, the corresponding means for \rwSV{} and fPCA were 0.924 and 0.913, respectively. The comparatively high accuracy of fPCA is consistent with the smooth cluster-specific mean functions. \rwMV{} improved upon \rwSV{} in 48 of the 50 datasets and tied in the remaining two (Figure~\ref{fig:sim1_results}).
 
 \begin{figure*}[t]
 \centering
@@ -638,29 +502,12 @@ In Simulation~1, \rwMV{} attained a mean ARI of 0.990 under both regular measure
 \includegraphics[width=.49\linewidth]{Figures/S1_noisy_heatmap.pdf}
 \caption{Simulation~1 with a randomly selected marker variance. Left, distributions of ARI over 50 datasets, with individual replicates and boxplots. Right, the fraction of paired comparisons in which the column method attained a higher ARI than the row method, excluding ties. Methods are ordered by median ARI.}
 \label{fig:noise}
-\Description{The multi-view variant attains the highest mean ARI, followed by the single-view variant.}
+% Figure description: The multi-view variant attains the highest mean ARI, followed by the single-view variant.
 \end{figure*}
-
-\begin{table*}[t]
-\centering
-\caption{Clinical applications. For each cohort we report the mean concordance index (C) $\pm$ between-fit standard deviation and the mean log-rank statistic ($\chi^2$). Bold values indicate the highest mean C among methods using markers. The \emph{Visit times} control uses only the observation schedule. DTW with partitioning around medoids is deterministic.}
-\label{tab:clinical}
-\footnotesize
-\setlength{\tabcolsep}{2pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
-\toprule
-& \multicolumn{2}{c}{PBC2} & \multicolumn{2}{c}{AIDS} & \multicolumn{2}{c}{HEART} & \multicolumn{2}{c}{PAQUID} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
-Method & \multicolumn{1}{c}{C} & $\chi^2$ & \multicolumn{1}{c}{C} & $\chi^2$ & \multicolumn{1}{c}{C} & $\chi^2$ & \multicolumn{1}{c}{C} & $\chi^2$ \\
-\midrule
-\TableRows{clinical_rows}
-\bottomrule
-\end{tabular*}
-\end{table*}
 
 In the noisy setting, the mean ARI was 0.990 for \rwMV{} and 0.936 for \rwSV{}. The distributions varied considerably across datasets, particularly for fPCA and DTW (Figure~\ref{fig:noise}). \rwMV{} exceeded \rwSV{} on 31 datasets and tied on the remaining 19. The win rate of 1 in the heatmap therefore applies to the 31 pairs with distinct scores.
 
-The largest difference between the two graph representations occurred when the random quadratic curve was shared across all visits of a subject. Here the mean ARI increased from 0.782 for \rwSV{} to 0.980 for \rwMV{}. The mean paired difference was 0.197, with an exploratory 95\% bootstrap interval of $[0.176,0.220]$ based on 20,000 resamples of the 50 datasets. This finding is consistent with the distinction between marker level and trajectory shape. Centering removes subject-specific additive offsets from the second neighborhood calculation while preserving differences in slope and curvature. The comparison leaves open how much of the gain could be obtained by centering alone.
+The largest difference between the two graph representations occurred when each subject retained the same random quadratic curve across visits. Here the mean ARI increased from 0.782 for \rwSV{} to 0.980 for \rwMV{}. The mean paired difference was 0.197, with an exploratory 95\% bootstrap interval of $[0.176,0.220]$ based on 20,000 resamples of the 50 datasets. This finding is consistent with the distinction between marker level and trajectory shape. Centering removes subject-specific additive offsets from the second neighborhood calculation while preserving differences in slope and curvature. The comparison leaves open how much of the gain could be obtained by centering alone.
 
 \subsection{Nonlinear Regime-Switching Dynamics}
 In Simulation~2, TS2Vec achieved the highest mean ARI (0.961), followed by \rwMV{} (0.918) and \rwSV{} (0.911). TS2Vec exceeded \rwMV{} on 40 datasets, with seven losses and three ties (Figure~\ref{fig:regime}). One VaDER fit failed due to a singular covariance matrix. We used the available paired replicates for comparisons involving this method.
@@ -671,13 +518,42 @@ In Simulation~2, TS2Vec achieved the highest mean ARI (0.961), followed by \rwMV
 \includegraphics[width=.49\linewidth]{Figures/S2_regular_heatmap.pdf}
 \caption{Simulation~2 with regular measurement times. The left panel displays the distribution of ARI. The right panel reports the proportion of wins by the column method among non-tied pairs. Comparisons involving VaDER use the 49 available datasets before excluding ties.}
 \label{fig:regime}
-\Description{TS2Vec has the highest mean adjusted Rand index, followed by the multi-view and single-view variants.}
+% Figure description: TS2Vec has the highest mean adjusted Rand index, followed by the multi-view and single-view variants.
 \end{figure*}
 
-The additional neighborhood structure had a smaller effect in this setting. The mean paired difference between \rwMV{} and \rwSV{} was 0.007, with a 95\% bootstrap interval of $[-0.013,0.027]$. Three of the four groups differ substantially in their average response levels. Similarity in marker levels alone may therefore identify much of the group structure. With irregular measurements, \rwMV{} achieved mean ARIs of 0.994 and 0.955 in Simulations~1 and~2, compared with 0.905 and 0.921 for \rwSV{} (Supplementary Figure~\ref{fig:sampling}). The irregular designs change the observation schedules as well as the aggregation of visit embeddings.
+The additional neighborhood structure had a smaller effect in this setting. The mean paired difference between \rwMV{} and \rwSV{} was 0.007, with a 95\% bootstrap interval of $[-0.013,0.027]$. Three of the four groups differ substantially in their average response levels. Similarity in marker levels alone may therefore identify much of the group structure.
+
+\subsection{Sensitivity to Visit Schedules}
+With irregular measurements, \rwMV{} achieved mean ARIs of 0.994 and 0.955 in Simulations~1 and~2, compared with 0.905 and 0.921 for \rwSV{} (Figure~\ref{fig:sampling}). The left panel also shows the larger separation of the two variants under the shared curve design in Simulation~1. The irregular designs change both the observation schedules and the aggregation of visit embeddings. Differences between regular and irregular designs therefore cannot be attributed to visit timing alone.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.465\linewidth]{Figures/S1_sampling.pdf}\hspace{.02\linewidth}
+\includegraphics[width=.465\linewidth]{Figures/S2_sampling.pdf}
+\caption{Regular and irregular observation times in Simulation~1 (left) and Simulation~2 (right). The shared curve design in Simulation~1 retains the same random quadratic coefficients across the ten regular visits of each subject. Each row represents 50 datasets.}
+\label{fig:sampling}
+% Figure description: The multi-view variant attains a higher mean ARI than the single-view variant in both irregular settings. The largest difference occurs under the shared curve design.
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{Clinical applications. For each cohort we report the mean concordance index (C) $\pm$ between-fit standard deviation and the mean log-rank statistic ($\chi^2$). Bold values indicate the highest mean C in each cohort. For DTW, deterministic partitioning around medoids gave identical assignments across ten fits. The SD measures variation across fits on the same patients.}
+\label{tab:clinical}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcrcrcrcr@{}}
+\toprule
+& \multicolumn{2}{c}{PBC2} & \multicolumn{2}{c}{AIDS} & \multicolumn{2}{c}{HEART} & \multicolumn{2}{c}{PAQUID} \\
+\midrule
+Method & \multicolumn{1}{c}{C} & $\chi^2$ & \multicolumn{1}{c}{C} & $\chi^2$ & \multicolumn{1}{c}{C} & $\chi^2$ & \multicolumn{1}{c}{C} & $\chi^2$ \\
+\midrule
+\TableRows{clinical_rows}
+\botrule
+\end{tabular*}
+\end{table*}
 
 \subsection{Clinical Applications}
-Table~\ref{tab:clinical} summarizes the application of all seven marker-based approaches to the four clinical cohorts. We repeated the paired comparison of the two graph representations 20 times per dataset and 30 times for PAQUID. The other approaches were repeated ten times, except for a single deterministic DTW fit per cohort. One VaDER fit failed on HEART. Some VaDER fits returned fewer groups than requested. Two fits each on HEART and PAQUID yielded a single group. We retained their concordance of 0.5 and omitted the undefined log-rank statistics, leaving seven and eight statistics, respectively.
+Table~\ref{tab:clinical} summarizes the application of all seven marker-based approaches to the four clinical cohorts. One VaDER fit failed on HEART. Some VaDER fits returned fewer groups than requested. Two fits each on HEART and PAQUID yielded a single group. We retained their concordance of 0.5 and omitted the undefined log-rank statistics, leaving seven and eight statistics, respectively.
 
 In the AIDS cohort, CD4 cell count was the only longitudinal marker. Mean concordance was 0.781 for \rwMV{} and 0.688 for \rwSV{}. The corresponding mean log-rank statistics were 241.5 and 103.4.
 
@@ -697,19 +573,15 @@ The author used OpenAI's ChatGPT to assist with English language editing and the
 
 \section*{Ethics and Privacy Statement}
 
-This paper presents a methodological contribution to longitudinal graph representation learning. No new human subject data were collected, and experiments were conducted using benchmark datasets with appropriate permissions or approvals.% The proposed method is intended as a general machine learning technique; ethical, privacy, and fairness considerations primarily arise from the application domain and the data used rather than from the algorithm itself.
-%\end{commment}
+This paper presents a methodological contribution to longitudinal graph representation learning. No new human subject data were collected, and experiments were conducted using benchmark datasets with appropriate permissions or approvals.
 
-%%
-%% The next two lines define the bibliography style to be used, and
-%% the bibliography file.
-%\bibliographystyle{ACM-Reference-Format}
-\balance
-\bibliographystyle{unsrt}
+\bibliographystyle{oup-plain}
 \bibliography{bibliography}
+\flushcolsend
 
 \clearpage
-\nobalance
-\appendix
+\raggedcolsend
+\begin{appendices}
 \input{Supplement}
+\end{appendices}
 \end{document}

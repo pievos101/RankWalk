@@ -1,6 +1,6 @@
 # Reproduce the RankWalk paper
 
-[Paper](../../paper/RankWalk.pdf) · [LaTeX ZIP](../../paper/RankWalk-LaTeX.zip) · [Simulation table](results/simulation_summary.csv) · [Clinical table](results/clinical_summary.csv) · [Paired counts](results/paired_wins.csv)
+[Paper](../../paper/RankWalk-OUP.pdf) · [LaTeX ZIP](../../paper/RankWalk-OUP-LaTeX.zip) · [Simulation table](results/simulation_summary.csv) · [Clinical results and timing control](results/clinical_summary.csv) · [Paired counts](results/paired_wins.csv)
 
 Run the commands below from the repository root on `rankwalk-v2`. The paper calls the two-graph default **RankWalk<sub>MV</sub>** and the original graph **RankWalk<sub>SV</sub>**. In the earlier evaluation archive the name RankWalk means RankWalk<sub>SV</sub>. The consolidated CSVs use `RankWalk_MV` and `RankWalk_SV`.
 
@@ -13,7 +13,7 @@ make -C paper figures
 make -C paper
 ```
 
-[compare.py](compare.py) checks the expected method, setting and replicate keys, cohort sizes, event counts and requested cluster counts. It writes the score tables and the two LaTeX row files. [plots.R](plots.R) uses ggplot2 for all statistical panels. [architecture.py](architecture.py) draws Figure 1 as a vector schematic. The schematic uses illustrative trajectories with selected edges. The empirical trajectory panels show replicate 1, with the first five subjects per group in gray and all subjects included in group means.
+[compare.py](compare.py) checks the expected method, setting and replicate keys, cohort sizes, event counts and requested cluster counts. It writes the score tables and the two LaTeX row files. Table 2 shows the seven marker-based methods. The visit schedule control remains in the clinical CSV files and the discussion. The DTW row uses the ten [repeat fits](results/oup_dtw_repeats.csv) described below. [plots.R](plots.R) uses ggplot2 for all statistical panels. [architecture.py](architecture.py) draws Figure 1 as a vector schematic. The schematic uses illustrative trajectories with selected edges. The empirical trajectory panels show replicate 1, with the first five subjects per group in gray and all subjects included in group means.
 
 ## Source of each result
 
@@ -41,7 +41,7 @@ make -C paper
 
 The sequence methods use 32 equally spaced points on each cohort's absolute time axis, following [real_one.py](../2026-11-09/scripts/real_one.py). We interpolate linearly with constant boundary extension, average duplicate times and substitute the cohort marker mean for a wholly missing series. Each marker is standardized across the grid and subjects. RankWalk uses overlapping windows and fPCA uses sparse PACE. The observation schedule control uses summaries of distinct visit times alone.
 
-The original clinical table uses one deterministic DTW fit per cohort. For kml3d we use ten redrawings per fit. Each stochastic comparator uses seeds 30001 through 30010. The paired RankWalk seeds and model settings are listed in the [paired guide](../multiview/README.md).
+The archived clinical scores include one deterministic DTW fit per cohort. For kml3d we use ten redrawings per fit. Each stochastic comparator uses seeds 30001 through 30010. The paired RankWalk seeds and model settings are listed in the [paired guide](../multiview/README.md).
 
 ## DTW repeatability in the OUP edition
 
